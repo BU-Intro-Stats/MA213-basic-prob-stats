@@ -1,0 +1,335 @@
+\documentclass[11pt]{article}
+\usepackage[margin=0.75in]{geometry}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{hyperref}
+\usepackage{listings}
+
+\hypersetup{colorlinks=true, linkcolor=blue, urlcolor=blue}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+\setlist[itemize]{topsep=3pt,itemsep=2pt,leftmargin=*}
+\setlist[enumerate]{topsep=3pt,itemsep=4pt,leftmargin=*}
+
+\lstset{
+  basicstyle=\ttfamily\small,
+  breaklines=true,
+  frame=single,
+  columns=fullflexible,
+  keepspaces=true,
+  showstringspaces=false,
+  backgroundcolor=\color{gray!6}
+}
+
+\definecolor{predictcolor}{RGB}{255,242,200}
+\definecolor{discusscolor}{RGB}{214,234,255}
+\definecolor{funfactcolor}{RGB}{222,247,222}
+\definecolor{debatecolor}{RGB}{255,221,221}
+\definecolor{checkincolor}{RGB}{232,222,250}
+
+\newcommand{\calloutbox}[3]{%
+  \vspace{4pt}\noindent
+  \begin{minipage}{\linewidth}
+  \colorbox{#1}{\parbox{0.96\linewidth}{\textbf{#2}}}\\[2pt]
+  \noindent\fbox{\begin{minipage}{0.94\linewidth}\vspace{2pt}#3\vspace{2pt}\end{minipage}}
+  \end{minipage}
+  \vspace{6pt}
+}
+\newcommand{\predictbox}[1]{\calloutbox{predictcolor}{PREDICTION TIME}{#1}}
+\newcommand{\discussbox}[1]{\calloutbox{discusscolor}{HUDDLE UP}{#1}}
+\newcommand{\funfact}[1]{\calloutbox{funfactcolor}{FUN FACT}{#1}}
+\newcommand{\debatebox}[1]{\calloutbox{debatecolor}{DEBATE CORNER}{#1}}
+\newcommand{\claimbox}[1]{\calloutbox{funfactcolor}{CLAIM, EVIDENCE, CONTEXT}{#1}}
+\newcommand{\checkinbox}[1]{%
+  \calloutbox{checkincolor}{CHECK IN: Call over an instructor}{%
+    \begin{minipage}[c]{0.72\linewidth}#1\end{minipage}\hfill
+    \begin{minipage}[c]{0.2\linewidth}\centering
+      \fbox{\rule{0pt}{0.45in}\hspace{0.9in}}\\[2pt]
+      {\small Instructor initials}
+    \end{minipage}}}
+
+\newcommand{\writebox}[1]{
+  \vspace{3pt}
+  \noindent\fbox{
+    \begin{minipage}{0.96\linewidth}
+      \textbf{#1}\\[12pt]
+      \rule{\linewidth}{0.4pt}\\[14pt]
+      \rule{\linewidth}{0.4pt}\\[14pt]
+      \rule{\linewidth}{0.4pt}\\[14pt]
+    \end{minipage}
+  }
+  \vspace{6pt}
+}
+
+\newcommand{\shortwritebox}[1]{
+  \vspace{3pt}
+  \noindent\fbox{
+    \begin{minipage}{0.96\linewidth}
+      \textbf{#1}\\[12pt]
+      \rule{\linewidth}{0.4pt}\\[14pt]
+    \end{minipage}
+  }
+  \vspace{6pt}
+}
+
+\begin{document}
+
+\begin{center}
+  {\LARGE MA 213 Week 14: Lab 8 (Bonus)}\\[3pt]
+  {\large Small Samples, Big Swings: Bayes vs.\ Maximum Likelihood}
+\end{center}
+
+\begin{enumerate}
+  \item \textbf{Your name:} \underline{\hspace{0.3\textwidth}} \hfill \textbf{BU ID:} \underline{\hspace{0.25\textwidth}}
+  \item \textbf{Partner's name:} \underline{\hspace{0.3\textwidth}} \hfill \textbf{BU ID:} \underline{\hspace{0.25\textwidth}}
+\end{enumerate}
+
+\textbf{Big idea:} With a small sample, the maximum likelihood estimate can be wildly off. A Bayesian prior pulls extreme estimates back toward what is typical. In this lab, you will find out whether that ``shrinkage'' actually makes better predictions, using real data from the 1970 baseball season.
+
+\textbf{Do not use GenAI tools for this lab.} The point is to practice your own reasoning about estimators, priors, and evidence.
+
+\textbf{Files used:} \texttt{baseball\_1970.csv} and \texttt{Lab8.R}. Keep them in the same folder.
+
+\textbf{Skills practiced:} maximum likelihood, Wald confidence intervals, the Beta-Binomial update, \texttt{qbeta()}, \texttt{read.csv()}, \texttt{abs()}, \texttt{mean()}, and \texttt{sapply()}.
+
+\textbf{Your mission:} Predict how 18 real players will hit for the rest of the season using only their first 45 at-bats, then open the ``sealed envelope'' and see whether the frequentist or the Bayesian prediction wins.
+
+\section*{Icebreaker}
+
+Before opening R: introduce yourself to your partner. Two weeks into the season, one player is hitting .400 and another is hitting .156. If you had to bet on each player's batting average for the \emph{rest} of the season, what numbers would you bet on? Would you bet on .400 and .156?
+
+\shortwritebox{My answer and my partner's answer:}
+
+\section*{Getting Started: Batting Averages and the Beta-Binomial Model}
+
+A player's \textbf{batting average} is
+\[
+\text{batting average} = \frac{\text{hits}}{\text{at-bats}},
+\]
+reported with three decimals: .265 means 26.5\% of at-bats end in a hit. A typical everyday Major League (MLB) hitter bats around .265. A .300 hitter is excellent, and nobody has finished a full season above .400 since 1941. Below .200 is poor enough that a player may lose his job.
+
+We will model each at-bat as a Bernoulli trial with success probability $p$, the player's true hitting ability. So the number of hits in $n$ at-bats is $\text{Binomial}(n, p)$.
+
+\textbf{Recall from Lecture 34.} If the prior is $p \sim \text{Beta}(a, b)$ and we observe $x$ successes in $n$ trials, then
+\[
+p \mid \text{data} \sim \text{Beta}(a + x,\; b + n - x),
+\qquad
+\text{posterior mean} = \frac{a + x}{a + b + n}.
+\]
+A central 95\% credible interval is \texttt{qbeta(c(0.025, 0.975), a\_post, b\_post)}.
+
+\section*{Question 1. The hitless rookie (frequentist)}
+
+A rookie is called up and goes 0 for 12: zero hits in his first 12 at-bats.
+
+\begin{lstlisting}[language=R]
+hits <- 0
+n <- 12
+
+p_hat <- hits / n
+p_hat
+
+# Fill in the blanks: what goes into the standard error formula?
+SE <- sqrt(____ * (1 - ____) / n)
+CI <- p_hat + c(-1, 1) * qnorm(0.975) * SE
+
+# Check the success-failure condition.
+expected_successes <- n * ____
+\end{lstlisting}
+
+\begin{center}
+\begin{tabular}{|p{0.32\textwidth}|p{0.55\textwidth}|}
+\hline
+\textbf{Quantity} & \textbf{Your result}\\
+\hline
+MLE $\hat{p}$ & \\[18pt]
+\hline
+95\% Wald confidence interval & \\[18pt]
+\hline
+$n\hat{p}$ & \\[18pt]
+\hline
+\end{tabular}
+\end{center}
+
+\writebox{Would you bet that this player will \emph{never} get a hit? Explain what went wrong with the confidence interval. Which condition is violated?}
+
+\funfact{\textbf{The rule of three.} When you see 0 successes in $n$ trials, an approximate 95\% upper bound for $p$ is $3/n$. For the rookie, $3/12 = 0.25$. Frequentists have patches like this for the zero-success case, but the plain Wald interval breaks.}
+
+\section*{Question 2. The hitless rookie (Bayesian)}
+
+\textbf{Part (a): a flat prior.} Start with $\text{Beta}(1, 1)$, which treats every batting average from 0 to 1 as equally plausible. Use the update rule to fill in the blanks.
+
+\begin{lstlisting}[language=R]
+a <- 1
+b <- 1
+
+a_post <- a + ____
+b_post <- b + ____
+
+posterior_mean <- a_post / (a_post + b_post)
+credible_95 <- qbeta(c(____, ____), a_post, b_post)
+\end{lstlisting}
+
+\textbf{Part (b): a prior built from baseball knowledge.} We know everyday MLB hitters bat around .265. We build a Beta prior centered at .265 that carries the same weight as $k = 100$ at-bats of data:
+\[
+a = k \times 0.265, \qquad b = k \times (1 - 0.265).
+\]
+Run the code in \texttt{Lab8.R} that checks where this prior puts the middle 95\% of batting averages. Then fill in the update for the rookie.
+
+\begin{center}
+\begin{tabular}{|p{0.3\textwidth}|p{0.2\textwidth}|p{0.36\textwidth}|}
+\hline
+\textbf{Method} & \textbf{Estimate} & \textbf{95\% interval}\\
+\hline
+MLE + Wald CI & & \\[18pt]
+\hline
+Bayes, flat prior & & \\[18pt]
+\hline
+Bayes, league prior ($k=100$) & & \\[18pt]
+\hline
+\end{tabular}
+\end{center}
+
+\writebox{Which estimate would you bet on for this rookie's batting average? What information does each method use, and what does it ignore?}
+
+\checkinbox{\textbf{Check-in 1.} Show your table for the rookie and explain why the Wald interval fails. Keep working on Question 3 until the instructor gets to you.}
+
+\section*{Question 3. The 1970 season: first 45 at-bats}
+
+In 1975, statisticians Bradley Efron and Carl Morris collected data on 18 MLB players from the 1970 season. Each player had exactly 45 at-bats when the data were recorded. The file also contains each player's batting average for the \emph{rest} of the season (hundreds more at-bats). Think of that column as a \textbf{sealed envelope}: don't look at \texttt{rest\_avg} until Question 5!
+
+\begin{lstlisting}[language=R]
+baseball <- read.csv("baseball_1970.csv")
+baseball[, c("player", "team", "hits", "at_bats")]
+
+# The MLE of each player's batting average.
+baseball$mle <- baseball$____ / baseball$____
+\end{lstlisting}
+
+\predictbox{
+Roberto Clemente hit .400 in his first 45 at-bats. Thurman Munson hit .178.
+\begin{itemize}
+  \item Predict Clemente's rest-of-season average: \underline{\hspace{2cm}}
+  \item Predict Munson's rest-of-season average: \underline{\hspace{2cm}}
+  \item Which player do you think will have the \emph{highest} rest-of-season average? \underline{\hspace{4cm}}
+\end{itemize}}
+
+\section*{Question 4. Shrink toward the league average}
+
+Now use a Beta prior for each player, centered at the average of the 18 players' MLEs and worth $k = 100$ at-bats. Fill in the posterior mean for every player at once.
+
+\begin{lstlisting}[language=R]
+league_avg <- mean(baseball$mle)
+k <- 100
+a <- k * league_avg
+b <- k * (1 - league_avg)
+
+baseball$bayes <- (a + baseball$____) / (a + b + baseball$____)
+\end{lstlisting}
+
+The posterior mean turns out to be a \textbf{weighted average} of the player's own MLE and the league average:
+\[
+\text{posterior mean} = w \cdot \hat{p} + (1 - w) \cdot \text{league average}.
+\]
+Fill in the weight $w$ in \texttt{Lab8.R} and check that it reproduces \texttt{baseball\$bayes}.
+
+\begin{center}
+\begin{tabular}{|p{0.28\textwidth}|p{0.18\textwidth}|p{0.18\textwidth}|p{0.24\textwidth}|}
+\hline
+\textbf{Player} & \textbf{MLE} & \textbf{Bayes} & \textbf{Moved up or down?}\\
+\hline
+Roberto Clemente & & & \\[16pt]
+\hline
+Thurman Munson & & & \\[16pt]
+\hline
+\end{tabular}
+\end{center}
+
+\claimbox{The weight on each player's own data is $w = $ \underline{\hspace{2cm}}. So the Bayes estimate trusts the player's 45 at-bats about \underline{\hspace{1.5cm}}\% and the league average about \underline{\hspace{1.5cm}}\%.}
+
+\writebox{Why does Clemente's estimate move down and Munson's move up? What would happen to $w$ if each player had 450 at-bats instead of 45?}
+
+\section*{Question 5. Open the envelope}
+
+Now compare both estimates to what actually happened. For each player, compute the size of the miss, $|\text{estimate} - \text{rest\_avg}|$, then average over the 18 players.
+
+\begin{lstlisting}[language=R]
+baseball$mle_error <- abs(baseball$mle - baseball$____)
+baseball$bayes_error <- abs(baseball$bayes - baseball$____)
+
+mean(baseball$mle_error)
+mean(baseball$bayes_error)
+
+# For how many players was Bayes closer?
+sum(baseball$bayes_error ____ baseball$mle_error)
+\end{lstlisting}
+
+Then run \texttt{plot\_shrinkage(baseball)} to draw the shrinkage plot. Each gray line follows one player from his MLE, to his Bayes estimate, to his rest-of-season average.
+
+\begin{center}
+\begin{tabular}{|p{0.45\textwidth}|p{0.42\textwidth}|}
+\hline
+\textbf{Method} & \textbf{Average miss}\\
+\hline
+MLE (each player's own 45 at-bats) & \\[16pt]
+\hline
+Bayes ($k = 100$) & \\[16pt]
+\hline
+League average for everyone (ignore each player's data) & \\[16pt]
+\hline
+\end{tabular}
+\end{center}
+
+\claimbox{Bayes was closer than the MLE for \underline{\hspace{1.5cm}} of 18 players. The average miss went from \underline{\hspace{2cm}} (MLE) to \underline{\hspace{2cm}} (Bayes).}
+
+\discussbox{Look at your predictions from Question 3. Who actually had the highest rest-of-season average? Where did Munson finish? Did the MLE or the Bayes estimate rank Munson correctly? Why can't shrinkage change the \emph{ranking} of these 18 players?}
+
+\checkinbox{\textbf{Check-in 2.} Show your average-miss table and your shrinkage plot. Explain in one sentence why Bayes did better. Keep working on Question 6 until the instructor gets to you.}
+
+\section*{Question 6. How strong should the prior be?}
+
+The prior strength $k$ was a choice. The function \texttt{avg\_miss(k)} in \texttt{Lab8.R} computes the average miss for any $k$.
+
+\begin{itemize}
+  \item Fill in the value of $k$ that gives back the MLE: \texttt{avg\_miss(\_\_\_\_)}.
+  \item Run the code that tries $k$ from 10 to 5000 and plots the average miss.
+\end{itemize}
+
+\begin{center}
+\begin{tabular}{|p{0.18\textwidth}|p{0.2\textwidth}|p{0.18\textwidth}|p{0.2\textwidth}|}
+\hline
+\textbf{$k$} & \textbf{Average miss} & \textbf{$k$} & \textbf{Average miss}\\
+\hline
+0 & & 300 & \\[14pt]
+\hline
+50 & & 1000 & \\[14pt]
+\hline
+100 & & 5000 & \\[14pt]
+\hline
+\end{tabular}
+\end{center}
+
+\writebox{What happens to every player's estimate as $k$ gets very large? Explain why a very small $k$ is bad and why a very large $k$ is also bad.}
+
+\section*{Question 7. Is the ``best'' estimator really best?}
+
+In Lecture 32, we learned that $\hat{p} = X/n$ is \textbf{unbiased} for $p$, and in fact it has the smallest standard error of any unbiased estimator. The Bayes estimate is \textbf{biased}: it pulls every player toward the league average.
+
+\funfact{\textbf{Stein's paradox.} In 1956, the statistician Charles Stein proved that when you estimate three or more averages at once, the ``obvious'' estimator can be beaten, on average, in total squared error by shrinking toward a common value. Efron and Morris used exactly this baseball data to explain the result in a 1977 \emph{Scientific American} article. Frequentists and Bayesians both arrive at shrinkage, starting from different ideas.}
+
+\debatebox{If you were Roberto Clemente's agent negotiating his contract, which estimate of his ability would you want the team to use? If you were a general manager deciding which of these 18 players to trade for, which would you want? Is it ``fair'' to pull a player's estimate toward other players' data?}
+
+\writebox{Final response: Use the words \emph{bias} and \emph{variability} (standard error) to explain how a biased estimator managed to beat an unbiased one in this lab.}
+
+\checkinbox{\textbf{Check-in 3.} Show your $k$ table and explain your final response. Turn in this worksheet with as much as you completed.}
+
+\section*{Optional Challenge}
+
+For each of the 18 players, compute a 95\% Wald confidence interval and a 95\% credible interval with $k = 100$ (code is at the end of \texttt{Lab8.R}). How many of each kind contain the player's \texttt{rest\_avg}? Which intervals are narrower on average? Why might \texttt{rest\_avg} itself not be the ``true'' $p$ for each player?
+
+\shortwritebox{My answer:}
+
+\end{document}
