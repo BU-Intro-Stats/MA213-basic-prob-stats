@@ -2,8 +2,9 @@
 # MA 213 - Lab 7 Starter Code
 # Bayesian Updating and Statistical Evidence
 #
-# This file is intentionally a starter, not a solution key. Some lines
-# are commented out because you need to fill in the interpretation first.
+# This file is intentionally a starter, not a solution key. Lines with
+# ____ are commented out because you need to fill in the missing pieces
+# first. Fill in the blank, uncomment the line, then run it.
 ############################################################
 
 
@@ -11,9 +12,10 @@
 # Question 1. A diagnostic test
 ############################################################
 
-prior_condition <- 0.02
-sensitivity <- 0.95
-specificity <- 0.90
+# Fill in the blanks using the numbers from the worksheet (as decimals).
+# prior_condition <- ____
+# sensitivity <- ____
+# specificity <- ____
 
 p_positive_given_condition <- sensitivity
 p_positive_given_no_condition <- 1 - specificity
@@ -39,13 +41,16 @@ posterior_condition
 N <- 10000
 
 has_condition <- N * prior_condition
-no_condition <- N * (1 - prior_condition)
+# Fill in the blank: how many people do not have the condition?
+# no_condition <- __________
 
 true_positive <- has_condition * sensitivity
-false_positive <- no_condition * (1 - specificity)
+# Fill in the blank: how many people without the condition test positive?
+# false_positive <- __________
 
-positive_total <- true_positive + false_positive
-true_positive / positive_total
+# Fill in the blank: how many people test positive in total?
+# positive_total <- __________
+# true_positive / positive_total
 
 # Interpretation:
 # - Use the counts to explain the posterior probability.
@@ -151,14 +156,29 @@ c(flat_prior = mean_flat_big, skeptical_prior = mean_skeptical_big)
 
 
 ############################################################
-# Optional Challenge. Create your own prior
+# Question 7. Same data, two approaches
 ############################################################
 
-# my_prior <- rep(1, length(p_grid))
-# my_prior <- my_prior / sum(my_prior)
-#
-# my_likelihood <- dbinom(14, size = 20, prob = p_grid)
-# my_posterior <- my_likelihood * my_prior
-# my_posterior <- my_posterior / sum(my_posterior)
-#
-# sum(p_grid * my_posterior)
+# Revisit 80 heads in 100 flips both ways.
+
+# Frequentist: p_hat and 90% confidence interval
+p_hat <- heads_big / flips_big
+se <- sqrt(p_hat * (1 - p_hat) / flips_big)
+conf_90 <- p_hat + c(-1, 1) * qnorm(0.95) * se
+
+# Bayesian: 90% credible intervals for both priors
+cdf_flat <- cumsum(posterior_flat_big)
+cred_flat_90 <- c(p_grid[min(which(cdf_flat >= 0.05))],
+                  p_grid[min(which(cdf_flat >= 0.95))])
+
+cdf_skeptical <- cumsum(posterior_skeptical_big)
+cred_skeptical_90 <- c(p_grid[min(which(cdf_skeptical >= 0.05))],
+                       p_grid[min(which(cdf_skeptical >= 0.95))])
+
+p_hat; conf_90
+mean_flat_big; cred_flat_90
+mean_skeptical_big; cred_skeptical_90
+
+# Interpretation:
+# - Is p treated as fixed or random in each approach?
+# - Which interval changed when the prior changed? Why?

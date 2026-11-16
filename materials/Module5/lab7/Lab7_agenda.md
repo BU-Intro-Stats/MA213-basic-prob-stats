@@ -1,6 +1,6 @@
 ### Lab 7: Bayesian Updating
 
-**Lecture anchor:** Lecture 30
+**Lecture anchor:** Lecture 31
 **Purpose:** End the course with a focused modeling activity that connects conditional probability, evidence, and Bayesian updating to the inference methods already studied.
 
 **Primary objectives supported**
