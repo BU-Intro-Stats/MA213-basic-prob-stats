@@ -241,15 +241,25 @@ This version preserves the original course sequence so that the lab flow stays f
 
 ---
 
-### Lab 8: extra
+### Lab 8: Bonus lab, Bayes vs. maximum likelihood
 
-- **Lecture Anchor:**
-- **Purpose:**
+- **Lecture Anchor:** Lecture 34
+- **Purpose:** Compare frequentist and Bayesian estimation head to head on real data, and see when a prior improves predictions from small samples.
 - **Primary Objectives:**
+  - The Frequentist Perspective
+  - Comparing Bayesian and Frequentist Approaches
+  - Bayesian Modeling 2
 - **Pre-Lab Activity:**
+  - Review maximum likelihood and unbiased estimators (Lecture 32) and the beta-binomial model and credible intervals (Lecture 34)
 - **In-Lab Activity:**
+  - See the MLE and Wald confidence interval break down for a player with zero hits, and fix it with a prior
+  - Use the beta-binomial model to estimate 18 players' batting averages from their first 45 at-bats of the 1970 season (Efron & Morris data)
+  - Compare the MLE and Bayes estimates to each player's rest-of-season average
+  - Explore how prior strength affects predictions, and connect the result to bias and variability
 - **Post-Lab Activity:**
+  - Submit the completed Lab 8 worksheet and starter code
 - **Deliverables:**
+  - [Friday] Lab8 in-lab activity submission
   - Project2 Resubmission
 
 ---
