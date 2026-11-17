@@ -62,8 +62,8 @@ Instructor notes:
 3. **Explain and Use the t-Distribution:** Explain how the t-distribution differs from the normal distribution and why it is used for population mean inference. [Quiz4] Auxiliary
 4. **Conduct and Interpret t-Tests:** Design, execute, and interpret t-tests for a single population mean, a difference of paired means, and a difference of independent means, calculating the standard error appropriately for each. Describe how to obtain a p-value for a t-test and a critical t-score for a confidence interval. [Quiz4, Project2] **Core**
 5. **Explain Hypothesis Testing and Its Limitations:** Discuss the use cases and potential issues with hypothesis testing, including the interpretation of results. [Quiz4, Project2] **Core**
-6. **Calculate Test Power and Evaluate Factors:** Calculate the power of a test for a given effect size and significance level, and explain how the power would change with variations in effect size, sample size, significance level, or standard error. [Quiz5] Auxiliary
-7. **Conduct and Interpret ANOVA:** Assess whether conditions for an ANOVA are met, and if so, design, execute, and interpret the test to compare sample means across several groups. [Quiz5] Auxiliary
+6. **Calculate Test Power and Evaluate Factors:** Calculate the power of a test for a given effect size and significance level, and explain how the power would change with variations in effect size, sample size, significance level, or standard error. [Quiz4] Auxiliary
+7. **Conduct and Interpret ANOVA:** Assess whether conditions for an ANOVA are met, and if so, design, execute, and interpret the test to compare sample means across several groups. [Quiz4] Auxiliary
 
 ---
 

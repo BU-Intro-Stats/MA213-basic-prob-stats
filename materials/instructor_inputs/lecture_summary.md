@@ -233,7 +233,6 @@ Instructor notes:
 - **Topic:** Issues with Hypothesis Testing 2: Multiple comparisons
 - **Reading:** Bayes' Rules Chapter 1
 - **Learning Objectives:**
-  - M3.L05: Distinguish Statistical vs. Practical Significance
   - M4.L05: Explain Hypothesis Testing and Its Limitations
   - M4.L07: Conduct and Interpret ANOVA
 
