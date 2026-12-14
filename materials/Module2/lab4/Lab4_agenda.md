@@ -14,11 +14,9 @@
   - Estimate probabilities from simulated rolls and check that they sum to 1
   - Simulate a dice game first, then derive the expected value formula that explains the observed long-run average
   - Visualize the law of large numbers, and see that a simulated average is itself a random quantity
-  - Compute probabilities using diagrams, tables, and formulas, using `mean()` on TRUE/FALSE vectors
-  - Test the addition and multiplication rules against simulated estimates
-  - Explore whether outcomes are equally likely or not
-  - Settle the linear-combination variance rule by simulation, then break independence to see which rule fails
+  - Compute and interpret the variance and standard deviation of Game A
 - **Post-Lab Activity:**
+  - Complete Tutorial 5, which continues this lab with probability rules, a two-dice game, and independence
   - Submit a worksheet with probabilities and interpretation
 - **Deliverables:**
   - Project 1 Outline
