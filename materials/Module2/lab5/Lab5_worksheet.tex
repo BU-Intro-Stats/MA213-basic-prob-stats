@@ -89,7 +89,7 @@
 
 \textbf{Files used:} No data file is needed for the main activity. You will generate hypothetical populations in R.
 
-\textbf{Skills practiced:} \texttt{sample()}, \texttt{mean()}, \texttt{sd()}, \texttt{for}, \texttt{function()}, \texttt{rnorm()}, \texttt{rbinom()}, \texttt{rpois()}, \texttt{rexp()}, \texttt{rgamma()}, and \texttt{ggplot()}.
+\textbf{Skills practiced:} \texttt{sample()}, \texttt{mean()}, \texttt{sd()}, \texttt{for}, \texttt{function()}, \texttt{rbinom()}, \texttt{rpois()}, \texttt{rexp()}, \texttt{rgamma()}, and \texttt{ggplot()}.
 
 \textbf{Your mission:} Build a population, repeatedly sample from it, graph the sampling distribution of $\hat{\mu}$, and explain how changing $n$ and $K$ changes what you see.
 
@@ -114,8 +114,6 @@ Choose one population below. Choose a \emph{different} population than your part
 \hline
 \textbf{Population} & \textbf{R generator} & \textbf{Parameters}\\
 \hline
-Normal & \texttt{rnorm()} & $\mu = 2$, $\sigma = 0.447$\\[6pt]
-\hline
 Bernoulli & \texttt{rbinom()} & $p = 0.3$\\[6pt]
 \hline
 Poisson & \texttt{rpois()} & $\lambda \approx 0.2$\\[6pt]
@@ -136,7 +134,6 @@ sigma <- 0.447
 N <- 100000
 
 # Choose ONE population and comment out the others.
-# pop <- rnorm(N, mean = 2, sd = sigma)
 # pop <- rbinom(N, size = 1, prob = 0.3)
 # pop <- rpois(N, lambda = sigma^2)
 pop <- rexp(N, rate = 1 / sigma)

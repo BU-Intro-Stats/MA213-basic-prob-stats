@@ -19,7 +19,6 @@ sigma <- 0.447
 N <- 100000
 
 # Choose ONE population and comment out the others.
-# pop <- rnorm(N, mean = 2, sd = sigma)
 # pop <- rbinom(N, size = 1, prob = 0.3)
 # pop <- rpois(N, lambda = sigma^2)
 pop <- rexp(N, rate = 1 / sigma)
