@@ -1,5 +1,5 @@
 \documentclass[11pt]{article}
-\usepackage[margin=1in]{geometry}
+\usepackage[margin=0.75in]{geometry}
 \usepackage{array}
 \usepackage{enumitem}
 \usepackage{xcolor}
@@ -26,11 +26,14 @@
 \definecolor{discusscolor}{RGB}{214,234,255}
 \definecolor{funfactcolor}{RGB}{222,247,222}
 \definecolor{debatecolor}{RGB}{255,221,221}
+\definecolor{checkincolor}{RGB}{232,222,250}
 
 \newcommand{\calloutbox}[3]{%
   \vspace{4pt}\noindent
+  \begin{minipage}{\linewidth}
   \colorbox{#1}{\parbox{0.96\linewidth}{\textbf{#2}}}\\[2pt]
   \noindent\fbox{\begin{minipage}{0.94\linewidth}\vspace{2pt}#3\vspace{2pt}\end{minipage}}
+  \end{minipage}
   \vspace{6pt}
 }
 \newcommand{\predictbox}[1]{\calloutbox{predictcolor}{PREDICTION TIME}{#1}}
@@ -38,6 +41,13 @@
 \newcommand{\funfact}[1]{\calloutbox{funfactcolor}{FUN FACT}{#1}}
 \newcommand{\debatebox}[1]{\calloutbox{debatecolor}{DEBATE CORNER}{#1}}
 \newcommand{\claimbox}[1]{\calloutbox{funfactcolor}{CLAIM, EVIDENCE, CONTEXT}{#1}}
+\newcommand{\checkinbox}[1]{%
+  \calloutbox{checkincolor}{CHECK IN: Call over an instructor}{%
+    \begin{minipage}[c]{0.72\linewidth}#1\end{minipage}\hfill
+    \begin{minipage}[c]{0.2\linewidth}\centering
+      \fbox{\rule{0pt}{0.45in}\hspace{0.9in}}\\[2pt]
+      {\small Instructor initials}
+    \end{minipage}}}
 \newcommand{\badge}[1]{$[\ ]$ \textbf{#1}}
 
 \newcommand{\writebox}[1]{
@@ -144,6 +154,8 @@ ggplot(solar_by_month, aes(x = factor(________), y = solar_r_avg)) +
 
 \writebox{Which month has the highest average solar radiation? Was your prediction correct?}
 
+\checkinbox{\textbf{Check-in 1.} Show your summary table and bar plot, and explain what \texttt{na.rm = TRUE} does and why you need it here.}
+
 \section*{Question 3. How are temperature and solar radiation related?}
 
 A scatter plot is useful when both variables are numerical. Create a plot comparing \texttt{Temp} and \texttt{Solar.R}.
@@ -199,6 +211,8 @@ ozone_wind_table
 
 \debatebox{The original \texttt{Wind} variable is numerical. After you create \texttt{wind\_level}, should it be treated as numerical or categorical? Make your case.}
 
+\checkinbox{\textbf{Check-in 2.} Show your scatter plot description from Question 3, and walk an instructor through what the \texttt{filter()}, \texttt{ifelse()}, and \texttt{case\_when()} lines do.}
+
 \section*{Question 5. Did Titanic survival differ by class?}
 
 Now investigate two categorical variables: passenger class and survival.
@@ -238,7 +252,9 @@ ggplot(class_survival_table, aes(x = Class, y = n, fill = Survived)) +
 
 \claimbox{In the Titanic data, passenger class and survival \underline{\hspace{5cm}} (do/do not) appear to be related. My evidence is \underline{\hspace{5cm}}.}
 
-\section*{Optional Challenge. Did survival differ by sex or age?}
+\checkinbox{\textbf{Check-in 3.} Show your count plot and your proportion plot, and explain why the class with the most survivors is not the class with the highest survival rate.}
+
+\section*{Question 7. Did survival differ by sex or age?}
 
 Using the same approach as above, investigate whether survival differed by \texttt{Sex} and by \texttt{Age}. 
 
@@ -250,7 +266,7 @@ Using the same approach as above, investigate whether survival differed by \text
 
 \claimbox{In the Titanic data, \underline{\hspace{3cm}} appears to be more strongly related to survival than \underline{\hspace{3cm}}. My evidence is \underline{\hspace{5cm}}.}
 
-\section*{Extra Challenge. Is there an interaction between sex and class?}
+\section*{Question 8. Is there an interaction between sex and class?}
 
 So far you have looked at survival by class alone and by sex alone. But the effect of class on survival might not be the same for both sexes -- this is called an \textbf{interaction}. A mosaic plot can show three categorical variables at once: the width of each column reflects the number of passengers in that group, and the height of the colored blocks within a column reflects the proportion who survived.
 
@@ -265,5 +281,7 @@ mosaicplot(sex_class_survival_table, color=TRUE)
 
 \claimbox{The relationship between class and survival \underline{\hspace{3cm}} (does / does not) appear to depend on sex. I believe this because \underline{\hspace{5cm}}.}
 
+
+\checkinbox{\textbf{Check-in 4.} Show your plots for \texttt{Sex} and \texttt{Age} and your mosaic plot, and explain whether the class pattern is the same for men and women. Turn in this worksheet with as much as you completed.}
 
 \end{document}

@@ -199,7 +199,7 @@ ozone_wind_table
 
 
 ############################################################
-# Optional Challenge. Did survival differ by sex or age?
+# Question 7. Did survival differ by sex or age?
 ############################################################
 
 # Using the same approach as above, build a count table and
@@ -212,7 +212,7 @@ ozone_wind_table
 
 
 ############################################################
-# Extra Challenge. Is there an interaction between sex and class?
+# Question 8. Is there an interaction between sex and class?
 ############################################################
 
 # The effect of class on survival might not be the same for both sexes.
