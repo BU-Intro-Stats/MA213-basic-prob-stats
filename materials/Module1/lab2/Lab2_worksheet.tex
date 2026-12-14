@@ -1,5 +1,5 @@
 \documentclass[11pt]{article}
-\usepackage[margin=1in]{geometry}
+\usepackage[margin=0.75in]{geometry}
 \usepackage{array}
 \usepackage{enumitem}
 \usepackage{xcolor}
@@ -26,11 +26,14 @@
 \definecolor{discusscolor}{RGB}{214,234,255}
 \definecolor{funfactcolor}{RGB}{222,247,222}
 \definecolor{debatecolor}{RGB}{255,221,221}
+\definecolor{checkincolor}{RGB}{232,222,250}
 
 \newcommand{\calloutbox}[3]{%
   \vspace{4pt}\noindent
+  \begin{minipage}{\linewidth}
   \colorbox{#1}{\parbox{0.96\linewidth}{\textbf{#2}}}\\[2pt]
   \noindent\fbox{\begin{minipage}{0.94\linewidth}\vspace{2pt}#3\vspace{2pt}\end{minipage}}
+  \end{minipage}
   \vspace{6pt}
 }
 \newcommand{\predictbox}[1]{\calloutbox{predictcolor}{PREDICTION TIME}{#1}}
@@ -38,6 +41,13 @@
 \newcommand{\funfact}[1]{\calloutbox{funfactcolor}{FUN FACT}{#1}}
 \newcommand{\debatebox}[1]{\calloutbox{debatecolor}{DEBATE CORNER}{#1}}
 \newcommand{\claimbox}[1]{\calloutbox{funfactcolor}{CLAIM, EVIDENCE, CONTEXT}{#1}}
+\newcommand{\checkinbox}[1]{%
+  \calloutbox{checkincolor}{CHECK IN: Call over an instructor}{%
+    \begin{minipage}[c]{0.72\linewidth}#1\end{minipage}\hfill
+    \begin{minipage}[c]{0.2\linewidth}\centering
+      \fbox{\rule{0pt}{0.45in}\hspace{0.9in}}\\[2pt]
+      {\small Instructor initials}
+    \end{minipage}}}
 \newcommand{\badge}[1]{$[\ ]$ \textbf{#1}}
 
 \newcommand{\writebox}[1]{
@@ -91,13 +101,7 @@ Before opening R: introduce yourself to your partner and share one fun fact abou
 library(dplyr)
 \end{lstlisting}
 
-If this gives an error like\\
- \texttt{there is no package called `dplyr'}\\
- run: \\
- \texttt{install.packages("dplyr")}\\
- Then run \\
- \texttt{library(dplyr)} \\
- again. (You only need to install a package once per computer, but you need to load it with \texttt{library()} every time you start a new R session.)
+If this gives an error like \texttt{there is no package called `dplyr'}, run \texttt{install.packages("dplyr")}, then run \texttt{library(dplyr)} again. (You only need to install a package once per computer, but you need to load it with \texttt{library()} every time you start a new R session.)
 
 \textbf{Step 2: Load the data sets.} The \texttt{str()} function helps you see variable types quickly.
 
@@ -114,9 +118,9 @@ str(cars)
 
 Remember from Lab 1: if \texttt{read.csv()} gives you a ``cannot open file'' error, your working directory is probably wrong. Fix it with \textbf{Session $>$ Set Working Directory $>$ To Source File Location}.
 
-\section*{Question 1. Classify the Variables}
+\section*{Question 1. Identify the Observational Units}
 
-For each data set, decide what one row represents and whether the variables are categorical or numerical.
+For each data set, identify the \textbf{observational unit}, which is what one row of the data represents. (You will classify the \texttt{mtcars} variables in Question 5.)
 
 \textbf{Part A: \texttt{mtcars}.} Here is a key to the columns:
 
@@ -143,11 +147,11 @@ For each data set, decide what one row represents and whether the variables are 
 \discussbox{Before you fill in the table: \texttt{mtcars} is famously old. Just by skimming \texttt{head(cars)}, does it look like data from this decade or from a different era? What gave it away?}
 
 \begin{center}
-\begin{tabular}{|p{0.2\textwidth}|p{0.28\textwidth}|p{0.42\textwidth}|}
+\begin{tabular}{|p{0.2\textwidth}|p{0.72\textwidth}|}
 \hline
-\textbf{Data set} & \textbf{Observational unit} & \textbf{Variable types}\\
+\textbf{Data set} & \textbf{Observational unit}\\
 \hline
-\texttt{mtcars} & & \\[26pt]
+\texttt{mtcars} & \\[26pt]
 \hline
 \end{tabular}
 \end{center}
@@ -157,11 +161,11 @@ For each data set, decide what one row represents and whether the variables are 
 \textbf{Part B: \texttt{baby\_names}.} This data set does not come with a column key. Use \texttt{head(baby\_names)} and \texttt{str(baby\_names)} to figure out what each column means before you fill in the table.
 
 \begin{center}
-\begin{tabular}{|p{0.2\textwidth}|p{0.28\textwidth}|p{0.42\textwidth}|}
+\begin{tabular}{|p{0.2\textwidth}|p{0.72\textwidth}|}
 \hline
-\textbf{Data set} & \textbf{Observational unit} & \textbf{Variable types}\\
+\textbf{Data set} & \textbf{Observational unit}\\
 \hline
-\texttt{baby\_names} & & \\[26pt]
+\texttt{baby\_names} & \\[26pt]
 \hline
 \end{tabular}
 \end{center}
@@ -180,8 +184,6 @@ baby_year <- baby_names %>%
 
 head(baby_year)
 \end{lstlisting}
-
-\writebox{What year did your team choose, and why? What did you predict before seeing the data?}
 
 Find the top 5 male names and top 5 female names for your chosen year.
 
@@ -229,12 +231,14 @@ best_rank
 
 \writebox{Interpret the name pattern in context: was your prediction right? What story does the trend tell?}
 
-\textbf{Optional challenge: Name Rivalry.}
+\checkinbox{\textbf{Check-in 1.} Show your top 5 names, your debate verdict, and your name history, and explain the trend you found.}
 
-Compare the popularity of two names over time by creating a rivalry table.
+\section*{Question 4. Build a Pipeline One Step at a Time}
+
+Now pit two names against each other. Pick two names of the \textbf{same sex} (two girls' names or two boys' names). The pipeline below chains four \texttt{dplyr} verbs together with \texttt{\%>\%}. Fill in the blanks and run it.
 
 \begin{lstlisting}[language=R]
-name1 <- "________"
+name1 <- "________"  # Two names of the same sex.
 name2 <- "________"
 
 rivalry <- baby_names %>%
@@ -242,13 +246,41 @@ rivalry <- baby_names %>%
   mutate(tracked_name = ifelse(female %in% c(name1, name2), female, male)) %>%
   group_by(tracked_name) %>%
   summarize(best_rank = min(________), years_in_data = n())
-
 rivalry
 \end{lstlisting}
 
-Which name is more popular? Which name has been around longer?
+\claimbox{\underline{\hspace{2cm}} appears in the data in more years (\underline{\hspace{1cm}} vs.\ \underline{\hspace{1cm}}). Its best rank was \underline{\hspace{1cm}}, compared with \underline{\hspace{1cm}} for \underline{\hspace{2cm}}.}
 
-\section*{Question 4. Build a Contingency Table}
+Now take the pipeline apart. Split it into four steps, one verb per step, by copying each line of the pipeline into the blanks. After each step, look at the result with \texttt{head()} and count its rows with \texttt{nrow()}.
+
+\begin{lstlisting}[language=R]
+step1 <- baby_names %>% ________
+step2 <- step1 %>% ________
+step3 <- step2 %>% ________
+step4 <- step3 %>% ________
+\end{lstlisting}
+
+\begin{center}
+\begin{tabular}{|p{0.2\textwidth}|p{0.16\textwidth}|p{0.54\textwidth}|}
+\hline
+\textbf{After step} & \textbf{Rows} & \textbf{What does one row represent now?}\\
+\hline
+1: \texttt{filter()} & & \\[14pt]
+\hline
+2: \texttt{mutate()} & & \\[14pt]
+\hline
+3: \texttt{group\_by()} & & \\[14pt]
+\hline
+4: \texttt{summarize()} & & \\[14pt]
+\hline
+\end{tabular}
+\end{center}
+
+\discussbox{Step 3 did not change the number of rows. Did it change anything? (Print \texttt{step3} itself, not \texttt{head(step3)}, and look at the top of the output.) Why does Step 4 need it?}
+
+\checkinbox{\textbf{Check-in 2.} Walk an instructor through your table: what did each step do to the rows, and what does one row of \texttt{rivalry} represent?}
+
+\section*{Question 5. Build a Contingency Table}
 
 Before comparing averages, investigate the categorical structure of the car data. Are manual and automatic cars spread evenly across cylinder groups, or are some combinations more common?
 
@@ -274,7 +306,7 @@ To do this, you'll need to create a contingency table. You saw contingency table
 \end{tabular}
 \end{center}
 
-Use \texttt{mutate()} to create a readable transmission variable. Then produce a contingency table for \texttt{transmission} and \texttt{cyl}. You may use \texttt{table()}, \texttt{count()}, or the \texttt{group\_by()}/\texttt{summarize()}/\texttt{pivot\_wider()} approach from Tutorial 2.
+Use \texttt{mutate()} to create a readable transmission variable. Then use \texttt{table()} to produce a contingency table for \texttt{transmission} and \texttt{cyl}.
 
 \begin{lstlisting}[language=R]
 cars2 <- cars %>%
@@ -282,71 +314,14 @@ cars2 <- cars %>%
 
 head(cars2)
 
-# Option 1: table()
 transmission_cyl_table <- table(cars2$________, cars2$________)
 transmission_cyl_table
-
-# Option 2: dplyr count()
-transmission_cyl_counts <- cars2 %>%
-  count(________, ________)
-
-transmission_cyl_counts
-
-# Option 3: group_by() + summarize() + pivot_wider(), as in Tutorial 2
-# Needs the tidyr package: library(tidyr)
-transmission_cyl_wide <- cars2 %>%
-  group_by(________, ________) %>%
-  summarize(Count = n()) %>%
-  pivot_wider(names_from = ________, values_from = Count)
-
-transmission_cyl_wide
 \end{lstlisting}
 
 \writebox{Use your contingency table to describe the relationship between transmission type and cylinder group. Which combinations are most common? Which are rare or missing?}
 
 \claimbox{In the \texttt{mtcars} data, \underline{\hspace{3cm}} cars are most often paired with \underline{\hspace{2cm}} cylinders, while \underline{\hspace{3cm}} cars are most often paired with \underline{\hspace{2cm}} cylinders.}
 
-\section*{Question 5. Compare Cylinder Groups and Close the Case}
-
-Now use numerical summaries to compare cylinder groups. Use \texttt{group\_by()} and \texttt{summarize()} to compare average \texttt{mpg}, average \texttt{hp}, and number of cars for each value of \texttt{cyl}.
-
-\predictbox{Before running code, do you expect cars with more cylinders to have higher or lower average \texttt{mpg}? Higher or lower average \texttt{hp}?}
-
-\begin{lstlisting}[language=R]
-cylinder_summary <- cars2 %>%
-  group_by(________) %>%
-  summarize(
-    avg_mpg = mean(________),
-    avg_hp = mean(________),
-    number_of_cars = n()
-  )
-
-cylinder_summary
-\end{lstlisting}
-
-\writebox{What pattern do you see across cylinder groups? Were your predictions about \texttt{mpg} and \texttt{hp} correct?}
-
-\funfact{Cylinder count is one of the clearest trade-off variables in this data set. More cylinders generally means more power and worse fuel economy.}
-
-\textbf{Optional challenge: Create a Power Category.}
-
-Create a new variable that categorizes each car as either ``high horsepower" or ``lower horsepower" based on whether its horsepower is above or below the median, then summarize the data by this new variable in terms of the mean miles per gallon and number of cars.
-
-\begin{lstlisting}[language=R]
-cars_power <- cars2 %>%
-  mutate(power_group = ifelse(hp > median(hp), "high horsepower", "lower horsepower"))
-
-power_summary <- cars_power %>%
-  group_by(power_group) %>%
-  summarize(avg_mpg = mean(________), number_of_cars = n())
-
-power_summary
-\end{lstlisting}
-
-How does average mpg differ between high and lower horsepower cars?
-
-\section*{Post-lab Activity}
-
-Complete Tutorial 3 and submit your hash code before Lab 3.
+\checkinbox{\textbf{Check-in 3.} Show your contingency table and your claim. Turn in this worksheet with as much as you completed.}
 
 \end{document}
