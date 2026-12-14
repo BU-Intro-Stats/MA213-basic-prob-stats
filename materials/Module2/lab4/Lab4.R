@@ -90,17 +90,18 @@ sum(table(rolls_big) / 10000)
 # NOTE: do NOT set a seed in this question. Your numbers should differ
 # from your partner's -- that difference is the point.
 
-# Now let replicate() do the repeating.
+# Now let a for loop do the repeating: play 10000 games, store each
+# game's winnings, then average the first 10, 100, 1000, and 10000.
 
-# results_10    <- replicate(10, play_game_a())
-# results_100   <- replicate(100, play_game_a())
-# results_1000  <- replicate(1000, play_game_a())
-# results_10000 <- replicate(10000, play_game_a())
+# results <- rep(0, 10000)
+# for (i in 1:10000) {
+#   results[i] <- play_game_a()
+# }
 #
-# mean(results_10)
-# mean(results_100)
-# mean(results_1000)
-# mean(results_10000)
+# mean(results[1:10])
+# mean(results[1:100])
+# mean(results[1:1000])
+# mean(results[1:10000])
 
 # Interpretation:
 # - Compare your table with your partner's. At which row do you agree?
@@ -140,7 +141,10 @@ sum(table(rolls_big) / 10000)
 
 # set.seed(213)
 # n_games <- 10000
-# results_a <- replicate(n_games, play_game_a())
+# results_a <- rep(0, n_games)
+# for (i in 1:n_games) {
+#   results_a[i] <- play_game_a()
+# }
 #
 # cumulative_data_a <- data.frame(
 #   game = 1:n_games,
@@ -168,7 +172,14 @@ sum(table(rolls_big) / 10000)
 # by running the whole 100-game experiment 500 separate times.
 
 # set.seed(2024)
-# means_100 <- replicate(500, mean(replicate(100, play_game_a())))
+# means_100 <- rep(0, 500)
+# for (k in 1:500) {
+#   games <- rep(0, 100)
+#   for (i in 1:100) {
+#     games[i] <- play_game_a()
+#   }
+#   means_100[k] <- mean(games)
+# }
 #
 # mean(means_100)
 # sd(means_100)
@@ -185,7 +196,14 @@ sum(table(rolls_big) / 10000)
 # Now use 1000 games per repetition instead of 100.
 
 # set.seed(2025)
-# means_1000 <- replicate(500, mean(replicate(1000, play_game_a())))
+# means_1000 <- rep(0, 500)
+# for (k in 1:500) {
+#   games <- rep(0, 1000)
+#   for (i in 1:1000) {
+#     games[i] <- play_game_a()
+#   }
+#   means_1000[k] <- mean(games)
+# }
 #
 # mean(means_1000)
 # sd(means_1000)
@@ -328,7 +346,10 @@ sum(table(total) / n)
 #
 # set.seed(456)
 # n_games <- 10000
-# results_b <- replicate(n_games, play_game_b())
+# results_b <- rep(0, n_games)
+# for (i in 1:n_games) {
+#   results_b[i] <- play_game_b()
+# }
 #
 # mean(results_b)
 # var(results_b)
@@ -408,7 +429,10 @@ play_game_b_same_die <- function() {
 }
 
 set.seed(789)
-results_same <- replicate(10000, play_game_b_same_die())
+results_same <- rep(0, 10000)
+for (i in 1:10000) {
+  results_same[i] <- play_game_b_same_die()
+}
 
 mean(results_same)      # compare to mean(results_b)
 var(results_same)       # compare to var(results_b)

@@ -21,7 +21,10 @@ sample_phat_fn <- function(pop, n) {
   return(phat)
 }
 
-simulation <- replicate(K, sample_phat_fn(population, n=sample_size))
+simulation <- rep(0, K)
+for (i in 1:K) {
+  simulation[i] <- sample_phat_fn(population, n=sample_size)
+}
 
 # plot the results
 title <- sprintf("Sampling distribution of phat\np=%s; sample size=%s; repeats=%s", 
