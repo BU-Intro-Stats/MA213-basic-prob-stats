@@ -20,6 +20,7 @@
 
 - *Explain the context of your topic and why it is interesting.*
 - *Introduce the data set: where it comes from (cite it), what one row represents, and how many rows you used.*
+- *State the population of interest and describe how the sample was collected: is it a random sample from that population? If not, explain how this limits your conclusions.*
 - *Define the variables of interest, and say which are categorical and which are numerical.*
 - *Describe any data cleaning you did (missing values, recoding, removed rows).*
 - *State your categorical and numerical research questions.*
@@ -119,7 +120,7 @@
 
 *(Delete this section from your report.)* Before submitting, check your report against P2_Rubric.pdf:
 
-- [ ] Introduction: motivation, cited data source, variables of interest, research questions
+- [ ] Introduction: motivation, cited data source, population and sampling, variables of interest, research questions
 - [ ] Categorical: research question and variables, summary table, labeled figure, hypotheses, conditions, test statistic and p-value, conclusion in context
 - [ ] Numerical: research question and variables, summary statistics table, labeled figure, hypotheses, conditions, test statistic and p-value, conclusion in context
 - [ ] Conclusion with key findings, limitations, and future work

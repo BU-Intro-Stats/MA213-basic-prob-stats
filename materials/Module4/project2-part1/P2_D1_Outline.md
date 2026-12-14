@@ -55,6 +55,10 @@ Identify a data source that can answer your research questions. Your data source
 
 **Approximate number of rows:**
 
+**Population of interest:** Who or what do you want to draw conclusions about?
+
+**How was the sample collected?** Describe how the data were gathered. Is it a random sample from your population of interest? If not, explain whether it is reasonable to treat it as one, and how this limits your conclusions.
+
 ### 1c. Variables of Interest
 
 Choose variables that connect directly to your research questions.
@@ -215,7 +219,7 @@ Before submitting this Google Doc, make sure your group has:
 
 - [ ] A project title and group information
 - [ ] Background, motivation, and main objective (1a)
-- [ ] A cited data source and data description (1b)
+- [ ] A cited data source and data description, including the population of interest and how the sample was collected (1b)
 - [ ] Variables of interest (1c)
 - [ ] A data quality check (1d)
 - [ ] A categorical research question, planned EDA, and planned hypothesis test (2a–2c)

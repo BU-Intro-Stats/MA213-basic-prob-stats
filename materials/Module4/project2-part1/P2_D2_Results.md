@@ -49,6 +49,10 @@
 
 **Number of rows used in your analysis (after cleaning):**
 
+**Population of interest:** Who or what do you want to draw conclusions about?
+
+**How was the sample collected?** Describe how the data were gathered. Is it a random sample from your population of interest? If not, explain whether it is reasonable to treat it as one, and how this limits your conclusions.
+
 ### 1c. Variables of Interest
 
 | Variable name | Numerical or categorical? | Role in project | Notes |
