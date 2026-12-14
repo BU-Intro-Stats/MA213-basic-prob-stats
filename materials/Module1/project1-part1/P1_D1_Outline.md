@@ -15,7 +15,11 @@
 3.
 4.
 
-**TF/LA mentor (name, email address):**
+**TF/LA mentor:**
+
+- Name:
+- Email:
+- Office hours (days, times, location):
 
 
 ## 3. Background and Motivation
@@ -52,27 +56,27 @@
 
 ## 6. Numerical and Categorical Analysis Plans
 
+For each required plot or table below, write out your plan: which variable(s) it will use (by name, as they appear in your data) and what you expect it to show. All figures will be made with `ggplot`.
+
 ### 6a. Numerical Data Analysis
 
 **Numerical variable(s) of interest:**
 
-**Planned EDA:**  
-☐ Summary statistics   
-☐ Histogram   
-☐ Boxplot   
-☐ Scatterplot
-
-**What do you expect to see (shape, center, spread, trend)?**
+| Plot or table | Variable(s) it will use | What do you expect to see? (shape, center, spread, trend) |
+| --- | --- | --- |
+| Summary statistics table |  |  |
+| Histogram |  |  |
+| Boxplot |  |  |
+| Scatterplot |  |  |
 
 ### 6b. Categorical Data Analysis
 
 **Categorical variable(s) of interest:**
 
-**Planned EDA:**  
-☐ Frequency table or Contingency table   
-☐ Bar plot
-
-**What do you expect to see (pattern or association)?**
+| Plot or table | Variable(s) it will use | What do you expect to see? (pattern or association) |
+| --- | --- | --- |
+| Frequency table or contingency table |  |  |
+| Bar plot |  |  |
 
 ### 6c. Data Quality
 
@@ -82,7 +86,7 @@
 
 **Roles by deliverable** — list each group member's main responsibility for each deliverable.
 
-| Group member | Deliverable 1 (Outline) | Deliverable 2 (Slides + R code) | Deliverable 3 (Recorded presentation) |
+| Group member | Deliverable 1 (Outline) | Deliverable 2 (Slides + R code + data) | Deliverable 3 (Recorded presentation) |
 | --- | --- | --- | --- |
 |  |  |  |  |
 |  |  |  |  |
@@ -97,7 +101,7 @@
 - [ ] Background and motivation
 - [ ] Focused, non-causal research question
 - [ ] Cited data source, row description, and variable list
-- [ ] Numerical analysis plan (6a)
-- [ ] Categorical analysis plan (6b)
+- [ ] Numerical analysis plan, with variables and expectations for each plot/table (6a)
+- [ ] Categorical analysis plan, with variables and expectations for each plot/table (6b)
 - [ ] Data-quality issue identified (6c)
 - [ ] Roles assigned by deliverable and next meeting set
