@@ -49,6 +49,8 @@ Identify a data source that can answer your research questions. Your data source
 
 **Data source (link/citation):**
 
+**Confirm that no group member used this data set for Project 1:** ☐ Confirmed
+
 **What does one row represent?**
 
 **Approximate number of rows:**
