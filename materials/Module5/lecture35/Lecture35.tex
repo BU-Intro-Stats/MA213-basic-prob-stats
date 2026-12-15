@@ -23,7 +23,24 @@
 \def\chp9@path{../../../Chp 9}
 \input{../../lec_style.tex}
 \usepackage{booktabs}
+\usepackage{array}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.16}
+\usetikzlibrary{arrows.meta}
 \graphicspath{{figures/}}
+
+% Same two colors as the R figures: Frequentist (red-orange), Bayesian (green)
+\definecolor{freqC}{HTML}{F05133}
+\definecolor{bayesC}{HTML}{3A9679}
+
+% Beta(a,b) density with log normalizing constant lnC (for pgfplots)
+\newcommand{\betapdf}[3]{exp((#1-1)*ln(x)+(#2-1)*ln(1-x)+#3)}
+
+% \intervalbar{lower}{upper}{estimate}{y}{color}: an interval with its point estimate
+\newcommand{\intervalbar}[5]{%
+    \draw[#5,line width=2.2pt,line cap=round] (#1,#4) -- (#2,#4);
+    \fill[#5] (#3,#4) circle (3pt);
+}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 % Preamble
@@ -73,11 +90,11 @@ Some images may be included under fair use guidelines (educational purposes).}}
 
 \begin{frame}
     \frametitle{Case Study: The Drug Trial, Revisited}
-    Recall the Phase 1 drug trial from Lecture 34: $n=6$ patients, $x=2$ respond. We want to know about $p$, the true response rate.
+    Recall the Phase 1 drug trial from Lecture 34: $n=6$ patients, $x=2$ respond (their tumors shrink). The unknown is $p$, the drug's \hl{response rate}: the probability that a patient given the drug responds.
     \pause
 
     \medskip
-    We've now built up \emph{two complete toolkits} for answering this. Let's run both on the exact same data and compare what comes out.
+    We've now built up \emph{two complete toolkits} for answering this: the Frequentist one (Lecture 32) and the Bayesian one (Lectures 33--34). Let's run both on the exact same data and compare what comes out.
 \end{frame}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -97,8 +114,50 @@ Some images may be included under fair use guidelines (educational purposes).}}
     \pause
 
     \medskip
-    \Note{The lower bound is negative --- impossible for a proportion! With $n=6$, we don't have nearly enough successes/failures for the recipe's Normal-approximation conditions to hold.}
+    The lower bound is \hl{negative} --- impossible for a proportion!
 \end{frame}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\section{Edfinity Quiz: A Negative Lower Bound}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\begin{frame} % question shown in the handout; \solnMult marks the answer in lecture mode only
+\frametitle{A negative lower bound}
+
+\pq{The Module 3 recipe gave a 95\% confidence interval of $(-0.04,\ 0.71)$ for the response rate $p$. What is the best explanation for the negative lower bound?}
+
+\begin{enumerate}[(a)]
+\item An arithmetic mistake --- the recipe can never produce a negative number.
+\solnMult{With only $n=6$ patients, the success-failure condition fails, so the Normal approximation behind the recipe isn't reliable.}
+\item We should have used a 99\% confidence level instead of 95\%.
+\item The drug might make some patients worse, so a negative response rate is possible.
+\end{enumerate}
+
+\end{frame}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+% \begin{frame}
+% \frametitle{Solution: A negative lower bound}
+%
+% \textbf{(b)} --- the recipe $\hat{p} \pm z^\star SE_{\hat{p}}$ assumes $\hat{p}$ is roughly Normal, which needs at least 10 successes and 10 failures. Here we have 2 and 4.
+% \pause
+%
+% \medskip
+% Why the others fail:
+% \begin{itemize}
+% \item \textbf{(a)} The arithmetic is right. Nothing in $\hat{p} \pm 1.96\, SE$ keeps the endpoints between 0 and 1.
+% \pause
+% \item \textbf{(c)} A 99\% interval is \emph{wider}, so its lower bound would be even more negative.
+% \pause
+% \item \textbf{(d)} $p$ is a probability; it cannot be negative no matter what the drug does.
+% \end{itemize}
+%
+% \end{frame}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 \begin{frame}
     \frametitle{Hypothesis Test}
@@ -111,8 +170,10 @@ Some images may be included under fair use guidelines (educational purposes).}}
     \]
     \pause
 
+    The $p$-value says: if $p$ were 0.15, we'd see a result at least this high about 10\% of the time. Not significant at $\alpha=0.05$.
+
     \medskip
-    Not significant at $\alpha=0.05$ --- but check the conditions first: $n p_0 = 6(0.15) = 0.9$, far below the ``at least 10 expected successes'' rule from Module 3. \textbf{This recipe's conditions aren't met.} The frequentist toolkit alone doesn't give us a trustworthy answer here.
+    But check the conditions first: $n p_0 = 6(0.15) = 0.9$, far below the ``at least 10 expected successes'' rule from Module 3. \textbf{As with the interval, this recipe's conditions aren't met.} The Frequentist recipes alone don't give us a trustworthy answer here.
 \end{frame}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -121,11 +182,16 @@ Some images may be included under fair use guidelines (educational purposes).}}
 
 \begin{frame}
     \frametitle{Posterior and Interval}
-    \textbf{Posterior (Lecture 34,} Dr.\ Banerjee's $Beta(1,5)$ prior$\textbf{):} \; p\mid x \sim Beta(3,9)$, posterior mean $0.25$.
+    \textbf{Posterior} (Lecture 34): Dr.\ Banerjee's $Beta(1,5)$ prior, plus \textcolor{oiB}{2} responders and \textcolor{oiB}{4} non-responders.
+    \[
+    Beta(1,5) \;\longrightarrow\; Beta(1+\textcolor{oiB}{2},\;5+\textcolor{oiB}{4}) = Beta(3,9)
+    \]
+    The posterior mean is $3/12 = 0.25$.
     \pause
 
     \medskip
-    \textbf{95\% credible interval:} $(0.06,\ 0.52)$ --- computed directly from the $Beta(3,9)$ distribution, valid regardless of sample size.
+
+    \textbf{95\% credible interval:} $(0.06,\ 0.52)$. Given the data, there's a 95\% probability that $p$ is in this range. It comes directly from the $Beta(3,9)$ curve, valid regardless of sample size.
     \pause
 
     \medskip
@@ -135,14 +201,78 @@ Some images may be included under fair use guidelines (educational purposes).}}
 \begin{frame}
     \frametitle{Bayesian Hypothesis Test}
     Same question, same data: $H_0: p\le 0.15$ vs.\ $H_A: p>0.15$.
-    \[
-    p_{\text{Bayes}} = P(p\le 0.15 \mid x) \approx 0.221
-    \]
+
+    \begin{columns}[c]
+    \begin{column}{0.4\textwidth}
+    \begin{align*}
+    p_{\text{Bayes}} &= P(p\le 0.15 \mid x) \\ &\approx 0.221
+    \end{align*}
+    {\small the area under the posterior to the left of 0.15}
+    \end{column}
+    \begin{column}{0.58\textwidth}
+    \centering
+    \begin{tikzpicture}
+    \begin{axis}[width=6.6cm,height=3.9cm,xmin=0,xmax=0.8,ymin=0,ymax=3.9,axis lines=left,
+        xlabel={\scriptsize $p$},ytick=\empty,xtick={0,0.15,0.4,0.6,0.8},
+        ticklabel style={font=\scriptsize},samples=120,clip=false]
+        \addplot[draw=none,fill=bayesC,fill opacity=0.45,domain=0.001:0.15] {\betapdf{3}{9}{6.2046}} \closedcycle;
+        \addplot[bayesC,very thick,domain=0.001:0.8] {\betapdf{3}{9}{6.2046}};
+        \draw[dashed,thick] (axis cs:0.15,0) -- (axis cs:0.15,3.5);
+        \node[font=\scriptsize\bfseries,text=bayesC!70!black] (lab) at (axis cs:0.05,2.75) {0.221};
+        \draw[bayesC!70!black,thin,-{Stealth}] (lab.south) -- (axis cs:0.105,0.8);
+        \node[font=\scriptsize,anchor=west] at (axis cs:0.36,2.6) {posterior $Beta(3,9)$};
+        \node[font=\scriptsize,anchor=south] at (axis cs:0.075,3.45) {$H_0$};
+        \node[font=\scriptsize,anchor=south] at (axis cs:0.3,3.45) {$H_A$};
+    \end{axis}
+    \end{tikzpicture}
+    \end{column}
+    \end{columns}
     \pause
 
-    \medskip
-    A 22\% posterior chance that $H_0$ is true is modest evidence against it --- roughly consistent with the frequentist $p$-value of 0.104, but computed as a direct probability statement about $p$, with no small-sample caveat needed.
+    A 22\% posterior chance that $H_0$ is true is modest evidence against it. This is the \hl{Bayesian question} from the disease-screening example (Lecture 31), $P(H_0 \mid \text{data})$: a direct probability statement about $p$, with no small-sample caveat needed.
 \end{frame}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\section{Edfinity Quiz: Two Numbers, Two Meanings}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\begin{frame} % question shown in the handout; \solnMult marks the answer in lecture mode only
+\frametitle{Two numbers, two meanings}
+
+\pq{For $H_0: p \le 0.15$ in the drug trial, the Frequentist analysis gave a $p$-value of 0.104, and the Bayesian analysis gave $P(p \le 0.15 \mid x) = 0.221$. Which statement is correct?}
+
+\begin{enumerate}[(a)]
+\item There is a 10.4\% chance that $H_0$ is true.
+\solnMult{Given the data and the prior, there is a 22.1\% chance that $H_0$ is true.}
+\item If $H_0$ were true, there would be a 22.1\% chance of seeing data this extreme.
+\item Both numbers estimate the same quantity; they differ only because $n$ is small.
+\end{enumerate}
+
+\end{frame}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+% \begin{frame}
+% \frametitle{Solution: Two numbers, two meanings}
+%
+% \textbf{(b)} --- the posterior probability is a statement about the \emph{hypothesis}, given the data (and the prior).
+% \pause
+%
+% \medskip
+% Why the others fail:
+% \begin{itemize}
+% \item \textbf{(a)} Reads the $p$-value as $P(H_0 \mid \text{data})$ --- the same mistake as in the Lecture 31 quiz. A $p$-value is $P(\text{data this extreme} \mid H_0)$.
+% \pause
+% \item \textbf{(c)} The reverse mistake: it reads the posterior probability as if it were a $p$-value.
+% \pause
+% \item \textbf{(d)} They answer different questions, $P(\text{data} \mid H_0)$ vs.\ $P(H_0 \mid \text{data})$, so they need not match --- in the disease example they were 0.05 and 0.83.
+% \end{itemize}
+%
+% \end{frame}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
@@ -151,28 +281,43 @@ Some images may be included under fair use guidelines (educational purposes).}}
 \begin{frame}
     \frametitle{Side-by-Side Comparison}
     \begin{center}
-    \renewcommand{\arraystretch}{1.3}
+    \small
+    \renewcommand{\arraystretch}{1.15}
     \begin{tabular}{l c c}
     \toprule
-     & \textbf{Frequentist} & \textbf{Bayesian} \\
+     & \textbf{\textcolor{freqC}{Frequentist}} & \textbf{\textcolor{bayesC}{Bayesian}} \\
     \midrule
     Point estimate & $\hat{p}=0.333$ (MLE) & Posterior mean $= 0.25$ \\
     Interval & $(-0.04, 0.71)$ \emph{(invalid!)} & $(0.06, 0.52)$ \\
-    $H_0: p\le 0.15$ & $p=0.104$ & $p_{\text{Bayes}}=0.221$ \\
+    $H_0: p\le 0.15$ & $p$-value $=0.104$ & $p_{\text{Bayes}}=0.221$ \\
     Conditions needed? & Yes, and they fail here & No \\
     \bottomrule
     \end{tabular}
     \end{center}
     \pause
 
-    \medskip
-    Both point estimates are in the same ballpark, and both hypothesis tests reach the same qualitative conclusion (not enough evidence). But only the Bayesian toolkit gives a valid interval with this little data --- because it doesn't rely on a large-sample approximation.
+    \centering
+    \begin{tikzpicture}[x=10.5cm,y=1cm]
+        \path[use as bounding box] (-0.13,-0.6) rectangle (0.9,1.25);
+        \fill[gray!25] (-0.1,-0.12) rectangle (0,1.2);
+        \node[font=\tiny,align=center,text=gray!70!black] at (-0.05,0.55) {not\\possible};
+        \draw[thick,-{Stealth}] (-0.1,-0.12) -- (0.84,-0.12) node[right,font=\scriptsize] {$p$};
+        \foreach \t in {0,0.2,0.4,0.6,0.8}
+            \draw (\t,-0.2) -- (\t,-0.04) node[pos=0,below=1pt,font=\scriptsize] {\t};
+        \intervalbar{-0.044}{0.711}{0.333}{0.85}{freqC}
+        \node[font=\scriptsize,text=freqC,anchor=west] at (0.725,0.85) {Frequentist};
+        \intervalbar{0.060}{0.518}{0.25}{0.35}{bayesC}
+        \node[font=\scriptsize,text=bayesC,anchor=west] at (0.535,0.35) {Bayesian};
+    \end{tikzpicture}
+
+    \raggedright
+    Similar estimates, same conclusion about $H_0$ --- but only the Bayesian interval is valid with this little data.
 \end{frame}
 
 \begin{frame}
     \frametitle{Why Did They Differ Here?}
     \begin{itemize}
-        \item With $n=6$, the frequentist CI/HT recipes rely on approximations that need reasonably large samples --- and this sample is too small.
+        \item With $n=6$, the Frequentist CI/HT recipes rely on approximations that need reasonably large samples --- and this sample is too small.
         \pause
         \item The Bayesian posterior is \hl{exact} for any $n$, but it depends on a prior (Dr.\ Banerjee's $Beta(1,5)$) --- a different oncologist's prior would have given a different posterior (recall the five oncologists, Lecture 34).
         \pause
@@ -186,7 +331,7 @@ Some images may be included under fair use guidelines (educational purposes).}}
 
 \begin{frame}
     \frametitle{Recall: They Agree With Enough Data (Lecture 31)}
-    Back in Lecture 31 we claimed: \textbf{with enough data, Frequentist and Bayesian answers tend to agree.} We've now built the tools to check that claim directly.
+    Back in Lecture 31 we claimed: \textbf{with enough data, Frequentist and Bayesian answers tend to agree} --- the data swamps the prior. We've now built the tools to check that claim directly.
     \pause
     \medskip
     \dq{What would happen to our two intervals if this had been a bigger trial --- same 1-in-3 response rate, but with $10\times$ or $100\times$ as many patients?}
@@ -194,29 +339,49 @@ Some images may be included under fair use guidelines (educational purposes).}}
 
 \begin{frame}
     \frametitle{Same Rate, More Patients}
-    \begin{center}
-    \small
-    \renewcommand{\arraystretch}{1.3}
-    \begin{tabular}{l c c c}
-    \toprule
-     & $n=6$ & $n=60$ & $n=600$ \\
-    \midrule
-    $\hat{p}$ (MLE) & $0.333$ & $0.333$ & $0.333$ \\
-    95\% CI & \textcolor{rubineRed}{$(-0.04, 0.71)$} & $(0.21, 0.45)$ & $(0.30, 0.37)$ \\
-    Credible int. & $(0.06, 0.52)$ & $(0.21, 0.43)$ & $(0.30, 0.37)$ \\
-    \bottomrule
-    \end{tabular}
-    \end{center}
+    \centering
+    \begin{tikzpicture}[x=6.4cm,y=1cm]
+        \path[use as bounding box] (-0.3,-0.6) rectangle (1.38,3.95);
+        \fill[gray!25] (-0.1,0) rectangle (0,3.75);
+        \draw[thick,-{Stealth}] (-0.1,0) -- (0.8,0) node[right,font=\scriptsize] {$p$};
+        \foreach \t in {0,0.2,0.4,0.6}
+            \draw (\t,-0.08) -- (\t,0.08) node[pos=0,below=1pt,font=\scriptsize] {\t};
+        \draw[dashed,gray] (0.3333,0) -- (0.3333,3.75);
+        \node[font=\tiny,text=gray,anchor=south] at (0.3333,3.7) {$x/n = 1/3$};
+        % n = 6
+        \node[font=\small,anchor=east] at (-0.12,3.1) {$n=6$};
+        \intervalbar{-0.044}{0.711}{0.333}{3.3}{freqC}
+        \intervalbar{0.060}{0.518}{0.25}{2.9}{bayesC}
+        \node[font=\scriptsize,anchor=west,text=freqC] at (0.8,3.3) {confidence $(-0.04,\ 0.71)$ \textbf{invalid!}};
+        \node[font=\scriptsize,anchor=west,text=bayesC] at (0.8,2.9) {credible $(0.06,\ 0.52)$};
+        \onslide<2->{
+            \node[font=\small,anchor=east] at (-0.12,1.9) {$n=60$};
+            \intervalbar{0.214}{0.453}{0.333}{2.1}{freqC}
+            \intervalbar{0.212}{0.435}{0.318}{1.7}{bayesC}
+            \node[font=\scriptsize,anchor=west,text=freqC] at (0.8,2.1) {confidence $(0.21,\ 0.45)$};
+            \node[font=\scriptsize,anchor=west,text=bayesC] at (0.8,1.7) {credible $(0.21,\ 0.43)$};
+        }
+        \onslide<3->{
+            \node[font=\small,anchor=east] at (-0.12,0.7) {$n=600$};
+            \intervalbar{0.296}{0.371}{0.333}{0.9}{freqC}
+            \intervalbar{0.295}{0.370}{0.332}{0.5}{bayesC}
+            \node[font=\scriptsize,anchor=west,text=freqC] at (0.8,0.9) {confidence $(0.30,\ 0.37)$};
+            \node[font=\scriptsize,anchor=west,text=bayesC] at (0.8,0.5) {credible $(0.30,\ 0.37)$};
+        }
+    \end{tikzpicture}
     \pause
-    \medskip
-    Same response rate throughout ($x/n=1/3$), just more patients. The frequentist CI becomes valid once $n$ is large enough, and the two intervals \hl{converge} --- by $n=600$ they're nearly identical, regardless of which prior we started with.
+    \pause
+    \pause
+
+    \raggedright
+    Same response rate throughout ($x/n=1/3$), just more patients. The Frequentist CI becomes valid once $n$ is large enough, and the two intervals \hl{converge} --- by $n=600$ they're nearly identical, regardless of which prior we started with.
 \end{frame}
 
 \section{Case Study: Overdispersed Counts}
 
 \begin{frame}
     \frametitle{Real Models Get More Complicated}
-    Everything so far in Module 5 had a closed-form answer: $\hat{p}=x/n$, $Beta(\alpha,\beta)\to Beta(\alpha+x,\beta+n-x)$. Real applied models rarely do --- let's see what that actually looks like.
+    Everything so far in Module 5 had a \hl{closed-form} answer, a formula we could write down: $\hat{p}=x/n$, $Beta(\alpha,\beta)\to Beta(\alpha+x,\beta+n-x)$. Real applied models rarely do --- let's see what that actually looks like.
     \pause
 
     \medskip
@@ -229,7 +394,7 @@ Some images may be included under fair use guidelines (educational purposes).}}
 
 \begin{frame}
     \frametitle{Does Poisson Fit?}
-    For a Poisson model, the mean and variance must be \emph{equal}. Checking the data:
+    For a Poisson($\lambda$) model, the mean and the variance must be \emph{equal}: both are the rate $\lambda$. Checking the data:
     \pause
     \[
     \bar{x} = 21.9 \qquad s^2 = 151.8 \qquad \left(\text{ratio} \approx 7\right)
@@ -237,16 +402,16 @@ Some images may be included under fair use guidelines (educational purposes).}}
     \pause
 
     \medskip
-    The variance is about $7\times$ the mean. \textbf{This data is far more spread out than Poisson allows} --- some posts flop, some go semi-viral, and no single rate $\lambda$ captures both.
+    The variance is about $7\times$ the mean. \textbf{This data is far more spread out than Poisson allows}: it is \hl{overdispersed}. Some posts flop, some go semi-viral, and no single rate $\lambda$ captures both.
 \end{frame}
 
 \begin{frame}
     \frametitle{The Poisson MLE, Fit and Checked}
-    Recall that for a Poisson random variable, the mean is the rate parameter $\lambda$. So it is perhaps not surprising that the MLE for $\lambda$ is $\hat\lambda = \bar{x}$
+    For a Poisson, the mean is the rate $\lambda$, so it is no surprise that the MLE is the sample mean: $\hat\lambda = \bar{x} = 21.9$.
     \begin{center}
         \includegraphics[width=0.62\textwidth]{poisson_fit.pdf}
     \end{center}
-    The fitted curve is far too narrow: it badly underestimates how often posts get very few \emph{or} very many likes.
+    The fitted curve is far too narrow. A Poisson(21.9) has SD $\sqrt{21.9}\approx 4.7$; the data have SD $\sqrt{151.8}\approx 12.3$. It misses the posts with very few \emph{or} very many likes.
 \end{frame}
 
 \begin{frame}
@@ -256,13 +421,15 @@ Some images may be included under fair use guidelines (educational purposes).}}
     P(X=x) = \frac{\Gamma(x+r)}{\Gamma(r)\,x!}\left(\frac{r}{r+\mu}\right)^r\left(\frac{\mu}{r+\mu}\right)^x, \qquad x=0,1,2,\ldots
     \]
     \pause
-    \medskip
+    You don't need to memorize this --- what matters is the mean and the variance:
     \[
     E(X) = \mu \qquad Var(X) = \mu + \frac{\mu^2}{r}
     \]
     \pause
-    \medskip
-    Small $r$ = highly overdispersed; as $r\to\infty$, this reduces back to Poisson ($Var\to\mu$).
+    The extra term $\mu^2/r$ is the overdispersion. Small $r$ = lots of extra spread; as $r\to\infty$ it vanishes and we're back to Poisson ($Var\to\mu$).
+
+    \smallskip
+    With $\mu=20$: \; $r=1$ gives $Var = 20 + 400/1 = 420$; \; $r=100$ gives $Var = 20 + 400/100 = 24$.
 \end{frame}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -278,7 +445,7 @@ Some images may be included under fair use guidelines (educational purposes).}}
     \pause
 
     \medskip
-    \textbf{The catch:} maximizing $L(\mu, r)$ has no closed-form solution for $\hat{r}$ --- we need \hl{numerical optimization} (e.g.\ \texttt{optim()} in R), exactly the idea from Lecture 32, just without a formula to fall back on.
+    \textbf{The catch:} there is no formula for the $\hat{r}$ that maximizes $L(\mu, r)$. The computer has to search for it: \hl{numerical optimization} (\texttt{optim()} in R), the idea from Lecture 32.
 \end{frame}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -297,50 +464,93 @@ Some images may be included under fair use guidelines (educational purposes).}}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
+\begin{frame}<handout:0> % worksheet answers hidden in the handout
+    \frametitle{Worksheet Debrief: Estimating $r$ by Hand}
+    The likes data: $\bar{x} = 21.9$, $s^2 = 151.8$.
+
+    \medskip
+    \textbf{(a)} Variance-to-mean ratio:
+    \[
+    \frac{s^2}{\bar{x}} = \frac{151.8}{21.9} \uncover<2->{\approx \hl{6.9}}
+    \]
+    \uncover<2->{A Poisson would give a ratio of 1, since its mean and variance are equal. So Poisson is \textbf{not} appropriate: the data are about 7 times too spread out.}
+
+    \medskip
+    \uncover<3->{\textbf{(b)} Method of moments: set $s^2$ equal to the Negative Binomial variance, with $\bar{x}$ in place of $\mu$, and solve for $r$.}
+    \[
+    \uncover<3->{s^2 = \bar{x} + \frac{\bar{x}^2}{r} \quad\Longrightarrow\quad r = \frac{\bar{x}^2}{s^2-\bar{x}} = \frac{21.9^2}{151.8-21.9}} \uncover<4->{= \frac{479.6}{129.9} \approx \hl{3.7}}
+    \]
+\end{frame}
+
+\begin{frame}<handout:0> % worksheet answers hidden in the handout
+    \frametitle{Worksheet Debrief: What Does $r \approx 3.7$ Tell Us?}
+    \centering
+    \begin{tikzpicture}
+        \node[anchor=south west,inner sep=0] (img) at (0,0) {\includegraphics[width=0.78\textwidth]{nb_shapes.pdf}};
+        % coordinates relative to the figure: (0,0) bottom left, (1,1) top right
+        \begin{scope}[x={(img.south east)},y={(img.north west)}]
+            \draw[rubineRed,very thick,-{Stealth}] (0.305,-0.16) -- (0.305,0.1);
+            \node[font=\scriptsize\bfseries,text=rubineRed,anchor=north] at (0.305,-0.16) {$r \approx 3.7$ is in between};
+        \end{scope}
+    \end{tikzpicture}
+
+    \raggedright
+    \smallskip
+    \textbf{Long tail, or close to Poisson?} $r \approx 3.7$ is small: between the $r=1$ and $r=5$ panels. Expect a \hl{long right tail}.
+    \pause
+
+    \smallskip
+    \textbf{Bonus: will the computer's $\hat{r}$ match yours?} Not exactly. Yours uses only two numbers, $\bar{x}$ and $s^2$; maximum likelihood uses all 200 counts. Same target, so \hl{close, but not identical}.
+\end{frame}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
 \begin{frame}
     \frametitle{The Negative Binomial MLE, Fit and Checked}
-    Numerically maximizing $L(\mu,r)$ gives $\hat\mu \approx 21.9$, $\hat{r}\approx 3.3$.
+    % worksheet answer: lecture mode only (hidden in the handout)
+    \only<1-| handout:0>{Your hand estimate: $r \approx 3.7$. }Numerically maximizing $L(\mu,r)$ gives $\hat\mu \approx 21.9$, $\hat{r}\approx 3.3$\only<1-| handout:0>{ --- close, but not identical}.
     \begin{center}
-        \includegraphics[width=0.75\textwidth]{poisson_vs_nb.pdf}
+        \includegraphics[width=0.68\textwidth]{poisson_vs_nb.pdf}
     \end{center}
     The Negative Binomial captures the spread that Poisson missed.
 \end{frame}
 
 \begin{frame}
     \frametitle{Frequentist Uncertainty: No Formula, So Simulate}
-    There's no simple formula for $SE(\hat{r})$ here either. So we \hl{simulate}: repeatedly generate fake data from the fitted model, refit, and see how much the estimate bounces around.
+    There's no simple formula for $SE(\hat{r})$ here either. So we \hl{simulate}: repeatedly generate fake data from the fitted model, refit, and see how much $\hat{r}$ bounces around.
     \pause
 
     \medskip
     \begin{center}
-        \includegraphics[width=0.48\textwidth]{boot_mu.pdf}
+        \includegraphics[width=0.48\textwidth]{boot_size.pdf}
     \end{center}
-    This gives a 95\% interval directly from the simulated spread --- the same logic as the confidence intervals in Modules 3--4, just computed by simulation instead of a formula.
+    The middle 95\% of the simulated $\hat{r}$ values, about 2.7 to 4.3, is a 95\% interval for $r$ --- the same logic as the confidence intervals in Modules 3--4, computed by simulation instead of a formula.
 \end{frame}
 
 \begin{frame}
     \frametitle{The Bayesian Side: No Conjugate Prior Either}
-    Put priors on $\mu$ and $r$, likelihood $=$ Negative Binomial. \hl{No conjugate family here} --- unlike the Beta-Binomial, there's no clean formula for the posterior.
+    Put priors on $\mu$ and $r$; the likelihood is Negative Binomial. In Lecture 34 a Beta prior gave a Beta posterior: that is a \hl{conjugate} prior. \hl{There is no conjugate prior here}, so there's no formula for the posterior.
     \pause
 
     \medskip
-    Instead: \hl{Markov Chain Monte Carlo (MCMC)}. In its simplest form (Metropolis--Hastings), we take a random walk through parameter space, always moving to more-likely values, sometimes accepting a move to a less-likely one --- and the resulting chain of visited values \emph{is} a sample from the posterior.
+    Instead: \hl{Markov Chain Monte Carlo (MCMC)}. In its simplest form (Metropolis--Hastings), the computer takes a random walk through the values of $(\mu, r)$. It always accepts a move to a more probable value, and only sometimes a move to a less probable one. The values it visits \emph{are} a sample from the posterior.
 \end{frame}
 
-\begin{frame}
-    \frametitle{Watching the Chain Explore}
-    \begin{center}
-        \includegraphics[width=0.42\textwidth]{mcmc_trace.pdf}
-    \end{center}
-    Each trace bounces around a stable range rather than drifting --- a sign the chain is exploring the posterior, not still searching for it.
-\end{frame}
+% Cut for time (MCMC diagnostics are beyond what Quiz 5 asks for).
+% \begin{frame}
+%     \frametitle{Watching the Chain Explore}
+%     \begin{center}
+%         \includegraphics[width=0.42\textwidth]{mcmc_trace.pdf}
+%     \end{center}
+%     Each trace bounces around a stable range rather than drifting --- a sign the chain is exploring the posterior, not still searching for it.
+% \end{frame}
 
 \begin{frame}
-    \frametitle{The Posterior Distributions}
+    \frametitle{The Posterior Distribution of $r$}
     \begin{center}
         \includegraphics[width=0.62\textwidth]{posterior_size.pdf}
     \end{center}
-    Every value on the $r$-axis with posterior mass is a value we believe is plausible given the data --- no simulate-and-refit needed, the uncertainty is built into the posterior directly.
+    The middle 95\% of the draws, about 2.6 to 4.1, is a 95\% credible interval for $r$: given the data, these are the plausible values. No simulate-and-refit needed --- the uncertainty is built into the posterior.
 \end{frame}
 
 \begin{frame}
@@ -354,14 +564,35 @@ Some images may be included under fair use guidelines (educational purposes).}}
 
 \begin{frame}
     \frametitle{What Carried Over}
-    \begin{itemize}
-        \item \textbf{Frequentist:} when $L(\theta)$ has no clean maximum, find $\hat\theta$ with \hl{numerical optimization}; study its sampling distribution by \hl{simulation} instead of a formula.
-        \pause
-        \item \textbf{Bayesian:} when the posterior has no clean closed form, approximate it by \hl{sampling} from it (e.g.\ MCMC) instead of deriving it.
-    \end{itemize}
+    \centering
+    \begin{tikzpicture}[x=1cm,y=1cm,
+        box/.style={draw,rounded corners=3pt,thick,minimum height=0.95cm,minimum width=2.9cm,align=center,font=\scriptsize}]
+        \path[use as bounding box] (-0.1,-0.35) rectangle (10.5,4.55);
+        \node[font=\scriptsize\bfseries] at (5.15,4.3) {simple model: a formula};
+        \node[font=\scriptsize\bfseries] at (8.95,4.3) {real model: a computer};
+        % Frequentist rows
+        \node[font=\footnotesize,anchor=west,text=freqC,align=left] at (0,3.3) {\textbf{Frequentist:}\\build the estimator};
+        \node[box,freqC,text=black] (f1) at (5.15,3.3) {$\hat{p} = x/n$ \\ (a formula for the MLE)};
+        \node[box,freqC,text=black] (c1) at (8.95,3.3) {\hl{numerical optimization} \\ of $L(\theta)$};
+        \draw[very thick,-{Stealth}] (f1) -- (c1);
+        \onslide<2->{
+            \node[font=\footnotesize,anchor=west,text=freqC,align=left] at (0,2.0) {\textbf{Frequentist:}\\measure uncertainty};
+            \node[box,freqC,text=black] (f2) at (5.15,2.0) {$SE_{\hat{p}} = \sqrt{p(1-p)/n}$};
+            \node[box,freqC,text=black] (c2) at (8.95,2.0) {\hl{simulation}: \\ refit to fake data};
+            \draw[very thick,-{Stealth}] (f2) -- (c2);
+        }
+        \onslide<3->{
+            \node[font=\footnotesize,anchor=west,text=bayesC,align=left] at (0,0.7) {\textbf{Bayesian:}\\get the posterior};
+            \node[box,bayesC,text=black] (f3) at (5.15,0.7) {$Beta(\alpha+x,\ \beta+n-x)$ \\ (conjugate update)};
+            \node[box,bayesC,text=black] (c3) at (8.95,0.7) {\hl{sampling} from it \\ (MCMC)};
+            \draw[very thick,-{Stealth}] (f3) -- (c3);
+        }
+    \end{tikzpicture}
+    \pause
+    \pause
     \pause
 
-    \medskip
+    \raggedright
     The core ideas --- likelihood, priors and posteriors, sampling distributions --- are exactly what you learned this module. Only the computation gets harder.
 \end{frame}
 

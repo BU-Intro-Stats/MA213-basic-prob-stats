@@ -3,6 +3,9 @@
 
 library(tidyverse)
 
+# Figures are saved close to the size they are shown at on the slides
+# (same aspect ratios as before), so axis text stays readable when projected.
+
 ####################################################################
 # Figure 1: Beta distribution shapes
 ####################################################################
@@ -32,9 +35,11 @@ p_shapes <- ggplot(beta_data, aes(x = pi, y = density)) +
   geom_line(linewidth = 0.8, color = "#569BBD") +
   facet_wrap(~label, scales = "free_y", ncol = 4) +
   labs(x = expression(p), y = expression(f(p))) +
-  theme_minimal() +
-  theme(strip.text = element_text(size = 11, face = "bold"))
-ggsave("figures/beta_shapes.pdf", p_shapes, width = 10, height = 5)
+  scale_x_continuous(breaks = c(0, 0.5, 1), labels = c("0", "0.5", "1")) +
+  theme_minimal(base_size = 9) +
+  theme(strip.text = element_text(size = 9, face = "bold"),
+        panel.grid.minor = element_blank())
+ggsave("figures/beta_shapes.pdf", p_shapes, width = 5, height = 2.5)
 
 ####################################################################
 # Figure 2: Likelihood example -- drug trial (n=6, x=2)
@@ -44,14 +49,14 @@ pi_grid2 <- seq(0, 1, length.out = 500)
 likelihood <- dbinom(2, 6, pi_grid2)
 
 p_like <- ggplot(tibble(p = pi_grid2, L = likelihood), aes(x = p, y = L)) +
-  geom_line(linewidth = 1, color = "#F05133") +
+  geom_line(linewidth = 0.8, color = "#F05133") +
   geom_vline(xintercept = 2/6, linetype = "dashed", color = "gray50") +
   annotate("text", x = 2/6 + 0.03, y = max(likelihood) * 0.95,
-           label = "MLE = 1/3", hjust = 0, size = 4) +
-  labs(x = expression(p), y = expression(L(p~"|"~x == 2)),
-       title = "Binomial Likelihood (n = 6, x = 2)") +
-  theme_minimal()
-ggsave("figures/likelihood_example.pdf", p_like, width = 6, height = 3.5)
+           label = "MLE = 1/3", hjust = 0, size = 3.8) +
+  labs(x = expression(p), y = expression(L(p)),
+       title = "Binomial likelihood: 2 of 6 patients respond") +
+  theme_minimal(base_size = 11)
+ggsave("figures/likelihood_example.pdf", p_like, width = 4.6, height = 2.68)
 
 ####################################################################
 # Figure 3: Beta-Binomial update -- drug trial, Beta(1,5) + (6,2)
@@ -81,7 +86,7 @@ plot_data$Component <- factor(plot_data$Component,
 
 p_update <- ggplot(plot_data, aes(x = p, y = Density,
                                   linetype = Component, color = Component)) +
-  geom_line(linewidth = 1) +
+  geom_line(linewidth = 0.9) +
   scale_color_manual(values = c("Prior" = "#569BBD",
                                 "Likelihood" = "#F05133",
                                 "Posterior" = "black")) +
@@ -90,9 +95,11 @@ p_update <- ggplot(plot_data, aes(x = p, y = Density,
                                    "Posterior" = "solid")) +
   labs(x = expression(p), y = "Density",
        title = "Beta(1,5) Prior + Binomial(6, 2) Data = Beta(3,9) Posterior") +
-  theme_minimal() +
-  theme(legend.position = "bottom")
-ggsave("figures/beta_binomial_update.pdf", p_update, width = 8, height = 4)
+  theme_minimal(base_size = 10) +
+  theme(legend.position = "bottom", legend.title = element_blank(),
+        legend.key.width = unit(1.6, "lines"),
+        plot.title = element_text(size = 10))
+ggsave("figures/beta_binomial_update.pdf", p_update, width = 5, height = 2.5)
 
 ####################################################################
 # Figure 4: Five oncologists -- prior / likelihood / posterior grid
@@ -129,18 +136,19 @@ grid_data$Component <- factor(grid_data$Component,
   levels = c("Prior", "Likelihood", "Posterior"))
 
 p_grid_fig <- ggplot(grid_data, aes(x = p, y = Density)) +
-  geom_line(linewidth = 0.9, color = "#569BBD") +
+  geom_line(linewidth = 0.6, color = "#569BBD") +
   geom_area(alpha = 0.25, fill = "#569BBD") +
   facet_grid(label ~ Component, switch = "y") +
+  scale_x_continuous(breaks = c(0, 0.5, 1), labels = c("0", "0.5", "1")) +
   labs(x = expression(p), y = NULL) +
-  theme_minimal() +
-  theme(strip.text.y.left = element_text(angle = 0, size = 9, face = "bold"),
-        strip.text.x = element_text(size = 11, face = "bold"),
+  theme_minimal(base_size = 9) +
+  theme(strip.text.y.left = element_text(angle = 0, size = 8, face = "bold"),
+        strip.text.x = element_text(size = 9, face = "bold"),
         strip.placement = "outside",
         axis.text.y = element_blank(),
         axis.ticks.y = element_blank(),
         panel.grid.minor = element_blank())
-ggsave("figures/five_oncologists_grid.pdf", p_grid_fig, width = 10, height = 7)
+ggsave("figures/five_oncologists_grid.pdf", p_grid_fig, width = 5, height = 3.5)
 
 ####################################################################
 # Figure 5: 95% credible interval on the drug-trial posterior, Beta(3,9)
@@ -172,19 +180,19 @@ p_ci <- ggplot(ci_data, aes(x = p, y = density)) +
   geom_area(aes(fill = region, group = region), color = NA, alpha = 0.4) +
   scale_fill_manual(values = c(middle = "#569BBD", left_tail = "gray70",
                                 right_tail = "gray70"), guide = "none") +
-  geom_line(linewidth = 1, color = "#569BBD") +
+  geom_line(linewidth = 0.8, color = "#569BBD") +
   geom_vline(xintercept = c(ci_lo, ci_hi), linetype = "dashed", color = "gray30") +
-  annotate("text", x = ci_lo, y = -0.15, label = sprintf("%.2f", ci_lo),
-           size = 3.5, vjust = 1) +
-  annotate("text", x = ci_hi, y = -0.15, label = sprintf("%.2f", ci_hi),
-           size = 3.5, vjust = 1) +
-  annotate("text", x = (ci_lo + ci_hi) / 2, y = max(ci_data$density) * 0.4,
-           label = "95%", size = 5, color = "white", fontface = "bold") +
+  # interval endpoints are labelled next to the dashed lines, above the curve
+  annotate("text", x = ci_lo + 0.015, y = max(ci_data$density) * 1.02,
+           label = sprintf("%.2f", ci_lo), size = 3.6, hjust = 0) +
+  annotate("text", x = ci_hi + 0.015, y = max(ci_data$density) * 1.02,
+           label = sprintf("%.2f", ci_hi), size = 3.6, hjust = 0) +
+  annotate("text", x = 0.25, y = max(ci_data$density) * 0.4,
+           label = "95%", size = 4.5, color = "white", fontface = "bold") +
   labs(x = expression(p), y = expression(f(p~"|"~x)),
-       title = "Posterior Beta(3, 9) with 95% Equal-Tailed Credible Interval") +
-  coord_cartesian(clip = "off") +
-  theme_minimal() +
-  theme(plot.margin = margin(5.5, 5.5, 16, 5.5))
-ggsave("figures/credible_interval.pdf", p_ci, width = 7, height = 4)
+       title = "Posterior Beta(3, 9): 95% equal-tailed credible interval") +
+  theme_minimal(base_size = 11) +
+  theme(plot.title = element_text(size = 10))
+ggsave("figures/credible_interval.pdf", p_ci, width = 4.4, height = 2.6)
 
 cat("Figures saved to figures/\n")

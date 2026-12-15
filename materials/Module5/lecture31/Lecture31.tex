@@ -22,6 +22,29 @@
 \def\chp8@path{../../../Chp 8}
 \input{../../lec_style.tex}
 \usepackage{booktabs}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.16}
+\usetikzlibrary{shapes.geometric,arrows.meta}
+\definecolor{sunY}{rgb}{0.97,0.66,0.10}
+
+% Keynote hook: objects wrapped in \animobj are drawn normally here.
+% The Keynote build hides them and re-adds them as native objects so they can move (Magic Move).
+\providecommand{\animobj}[1]{#1}
+
+% \ratingstars{x}{y}{rating out of 5}: a row of five stars, partially filled
+\newcommand{\ratingstars}[3]{%
+  \foreach \s in {0,...,4} {
+    \pgfmathsetmacro{\stfill}{min(max(#3-\s,0),1)}
+    \begin{scope}
+      \clip (#1+\s*0.55-0.25,#2-0.3) rectangle (#1+\s*0.55-0.25+0.5*\stfill,#2+0.3);
+      \node[star,star points=5,star point ratio=2.25,fill=sunY,minimum size=0.48cm,inner sep=0pt] at (#1+\s*0.55,#2) {};
+    \end{scope}
+    \node[star,star points=5,star point ratio=2.25,draw=sunY!80!black,minimum size=0.48cm,inner sep=0pt] at (#1+\s*0.55,#2) {};
+  }%
+}
+
+% Beta(a,b) density with log normalizing constant lnC (for pgfplots)
+\newcommand{\betapdf}[3]{exp((#1-1)*ln(x)+(#2-1)*ln(1-x)+#3)}
 
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -85,6 +108,49 @@ Some images may be included under fair use guidelines (educational purposes).}}
 \end{frame}
 
 \begin{frame}
+    \frametitle{A Problem With No Recipe}
+    \centering
+    \begin{tikzpicture}[x=1cm,y=1cm]
+        \path[use as bounding box] (0.2,-3.95) rectangle (10.6,2.0);
+        % restaurant cards
+        \draw[rounded corners=6pt,very thick,rubineRed] (0.5,0) rectangle (4.9,1.95);
+        \node[font=\bfseries,text=rubineRed] at (2.7,1.6) {Restaurant A};
+        \ratingstars{1.6}{1.0}{5}
+        \node at (2.7,0.35) {\small 5.0 average \;$\cdot$\; \textbf{2} reviews};
+        \draw[rounded corners=6pt,very thick,oiB] (5.9,0) rectangle (10.3,1.95);
+        \node[font=\bfseries,text=oiB] at (8.1,1.6) {Restaurant B};
+        \ratingstars{7.0}{1.0}{4.6}
+        \node at (8.1,0.35) {\small 4.6 average \;$\cdot$\; \textbf{500} reviews};
+        \node at (5.4,-0.45) {Which one would you bet is better?};
+        % number line: rating r sits at x = 0.8 + 9*(r - 4)
+        \onslide<2->{
+            \draw[thick,-{Stealth}] (0.5,-2.2) -- (10.4,-2.2);
+            \foreach \r in {4.0,4.2,4.4,4.6,4.8,5.0}
+                \draw (0.8+9*\r-36,-2.3) -- (0.8+9*\r-36,-2.1) node[pos=0,below=1pt,font=\scriptsize] {\r};
+            \fill[gray] (2.6,-2.08) -- (2.5,-1.86) -- (2.7,-1.86) -- cycle;
+            \node[gray,font=\scriptsize,anchor=south] at (2.6,-1.86) {typical};
+        }
+        \only<2|handout:0>{
+            \node[font=\small,anchor=west] at (0.5,-1.15) {The plain average says \textcolor{rubineRed}{A} wins.};
+            \animobj{\fill[rubineRed] (9.8,-2.2) circle (5pt);}
+            \animobj{\fill[oiB] (6.2,-2.2) circle (5pt);}
+        }
+        \only<3->{
+            \node[font=\small,anchor=west] at (0.5,-1.15) {Add 5 ``typical'' 4.2-star reviews to each, then average:};
+            \draw[rubineRed,thick] (9.8,-2.2) circle (5pt);
+            \draw[oiB,thick] (6.2,-2.2) circle (5pt);
+            \draw[rubineRed,thick,-{Stealth}] (9.7,-1.97) to[bend right=12] (4.8,-1.97);
+            \animobj{\fill[rubineRed] (4.657,-2.2) circle (5pt);}
+            \animobj{\fill[oiB] (6.164,-2.2) circle (5pt);}
+            \node[font=\small,align=center] at (5.4,-3.4) {%
+                \textcolor{rubineRed}{A: $(2 \cdot 5.0 + 5 \cdot 4.2)/7 \approx 4.43$} \qquad
+                \textcolor{oiB}{B: $(500 \cdot 4.6 + 5 \cdot 4.2)/505 \approx 4.60$} \\[3pt]
+                Now \textcolor{oiB}{B} wins: \hl{small samples get pulled toward ``typical'' much more.}};
+        }
+    \end{tikzpicture}
+\end{frame}
+
+\begin{frame}
     \frametitle{Beyond Recipes}
     \dq{What happens when there's no recipe for the model you need? What choices were baked into the recipes you've already used, and were they the only reasonable choices?}
     \pause
@@ -102,6 +168,51 @@ Some images may be included under fair use guidelines (educational purposes).}}
 \end{frame}
 
 \begin{frame}
+    \frametitle{Recall: Laplace's Sunrise Problem (Lecture 16)}
+    \begin{columns}[T]
+    \begin{column}{0.36\textwidth}
+    \centering
+    \begin{tikzpicture}[x=0.8cm,y=0.8cm]
+        \path[use as bounding box] (-0.2,-0.35) rectangle (3.6,2.6);
+        \only<1|handout:0>{\animobj{\begin{scope}[shift={(1.7,0.75)},scale=0.8]
+            \fill[sunY] (0,0) circle (0.42);
+            \foreach \a in {0,30,...,330} \draw[sunY,line width=1.6pt] (\a:0.55) -- (\a:0.78);
+        \end{scope}}}
+        \only<2->{\animobj{\begin{scope}[shift={(1.7,1.95)},scale=0.8]
+            \fill[sunY] (0,0) circle (0.42);
+            \foreach \a in {0,30,...,330} \draw[sunY,line width=1.6pt] (\a:0.55) -- (\a:0.78);
+        \end{scope}}}
+        \fill[oiG!35] (-0.2,-0.35) rectangle (3.6,-0.05);
+        \draw[very thick,oiG] (-0.2,-0.05) -- (3.6,-0.05);
+    \end{tikzpicture}
+    \end{column}
+    \begin{column}{0.62\textwidth}
+    The sun has risen on every one of the $n$ days on record.
+
+    \medskip
+    \dq{What is the probability it rises tomorrow?}
+    \end{column}
+    \end{columns}
+    \pause
+
+    {\small
+    \renewcommand{\arraystretch}{1.1}
+    \begin{tabular}{l r c c}
+    \toprule
+    \textbf{Who is estimating} & \textbf{Days seen $n$} & $\boldsymbol{X/n}$ & $\boldsymbol{(X+1)/(n+2)}$ \\
+    \midrule
+    A newborn & 3 & 1 & $4/5 = 0.8$ \\
+    A one-year-old & 365 & 1 & $\approx 0.9973$ \\
+    Laplace (5,000 years of records) & 1,826,213 & 1 & $\approx 0.9999995$ \\
+    \bottomrule
+    \end{tabular}
+    }
+    \pause
+
+    \Note{Little data: big hedge. Lots of data: the two estimators agree.}
+\end{frame}
+
+\begin{frame}
     \frametitle{Recall: Different Estimators for the Same Parameter}
     Back in Lecture 16, we saw that $p$ can be estimated by more than one statistic:
     \[
@@ -113,6 +224,65 @@ Some images may be included under fair use guidelines (educational purposes).}}
 
     \medskip
     \textbf{This is a distinctly Frequentist way of judging an estimator.} Today we'll see why, and what a Bayesian alternative looks like.
+\end{frame}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\section{Two Meanings of Probability}
+
+\begin{frame}
+    \frametitle{Two Meanings of ``Probability''}
+    \dq{What do you mean when you say a coin lands heads with probability $1/2$?}
+    \pause
+
+    \medskip
+    \textbf{Frequentist:} ``Flip it over and over --- about half the flips land heads.''\\
+    Probability is the \hl{long-run frequency} of a repeatable event.
+    \pause
+
+    \medskip
+    \textbf{Bayesian:} ``Given what I know about this coin, heads and tails are equally plausible on the next flip.''\\
+    Probability measures our \hl{degree of belief} (plausibility) that an event will occur.
+    \pause
+
+    \Note{Same $1/2$ either way --- they come apart for an \emph{unknown parameter}.}
+\end{frame}
+
+\begin{frame}
+    \frametitle{Two Pictures of the Same $1/2$}
+    \begin{columns}[T]
+    \begin{column}{0.56\textwidth}
+    \centering
+    \textbf{Frequentist:} long-run frequency\\[2pt]
+    \begin{tikzpicture}
+    \begin{axis}[width=6.4cm,height=4.9cm,xmode=log,xmin=1,xmax=1000,ymin=0,ymax=1.05,
+        xlabel={\scriptsize number of flips},ylabel={\scriptsize proportion of heads},
+        ticklabel style={font=\scriptsize},ytick={0,0.25,0.5,0.75,1},
+        xtick={1,10,100,1000},xticklabels={1,10,100,1000},axis lines=left]
+        \addplot[gray,dashed,domain=1:1000,samples=2] {0.5};
+        \onslide<2->{\addplot[oiB,very thick] coordinates {(1,1.000) (2,1.000) (3,1.000) (4,1.000) (5,1.000) (6,1.000) (7,1.000) (8,1.000) (9,1.000) (10,1.000) (11,0.909) (12,0.917) (13,0.923) (14,0.929) (15,0.933) (16,0.938) (18,0.833) (19,0.842) (21,0.857) (22,0.864) (24,0.875) (26,0.846) (28,0.857) (30,0.867) (33,0.788) (36,0.806) (38,0.789) (41,0.756) (45,0.689) (48,0.667) (52,0.654) (57,0.632) (61,0.590) (66,0.591) (71,0.592) (77,0.571) (83,0.530) (90,0.544) (97,0.557) (105,0.571) (114,0.561) (123,0.561) (133,0.556) (144,0.542) (155,0.535) (168,0.530) (181,0.530) (196,0.510) (212,0.505) (229,0.493) (247,0.486) (267,0.491) (289,0.488) (312,0.487) (337,0.496) (365,0.501) (394,0.510) (426,0.505) (460,0.509) (497,0.507) (537,0.501) (581,0.496) (628,0.500) (678,0.493) (733,0.497) (792,0.494) (856,0.495) (925,0.496) (1000,0.509)};}
+    \end{axis}
+    \end{tikzpicture}\\
+    \onslide<2->{\scriptsize One simulated coin: the first 10 flips were all heads.}
+    \end{column}
+    \begin{column}{0.42\textwidth}
+    \centering
+    \onslide<3->{
+    \textbf{Bayesian:} degree of belief\\[6pt]
+    \begin{tikzpicture}[x=1cm,y=1cm]
+        \fill[gray!20] (1.6,1.2) circle (0.62);
+        \draw[very thick,gray] (1.6,1.2) circle (0.62);
+        \node[font=\Large\bfseries,gray!70!black] at (1.6,1.2) {?};
+        \node[font=\scriptsize] at (1.6,0.32) {the \emph{next} flip};
+        \fill[oiB!70] (0,-0.75) rectangle (1.6,-0.25);
+        \fill[rubineRed!60] (1.6,-0.75) rectangle (3.2,-0.25);
+        \node[white,font=\small\bfseries] at (0.8,-0.5) {H: 1/2};
+        \node[white,font=\small\bfseries] at (2.4,-0.5) {T: 1/2};
+        \node[font=\scriptsize,align=center] at (1.6,-1.25) {equally plausible,\\given what I know};
+    \end{tikzpicture}
+    }
+    \end{column}
+    \end{columns}
 \end{frame}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -146,6 +316,92 @@ Some images may be included under fair use guidelines (educational purposes).}}
     \medskip
     \Note{This is exactly the confidence interval interpretation you've been using since Module 3 --- now you know \emph{why} it's phrased that way.}
 \end{frame}
+
+\begin{frame}
+    \frametitle{Picture the Procedure: 25 Repeated Surveys}
+    {\small Pretend we secretly know the true $p = 0.48$. Draw 25 different samples of 400 students, and build a 95\% CI from each.}
+
+    \centering
+    \begin{tikzpicture}[x=1cm,y=1cm]
+        \path[use as bounding box] (0.2,-4.3) rectangle (10.6,0.5);
+        \draw[gray,dashed,thick] (4.236,0.35) -- (4.236,-3.5);
+        \node[gray!60!black,font=\scriptsize,anchor=south] at (4.236,0.3) {true $p$ (fixed: the peg)};
+        \draw[-{Stealth}] (0.4,-3.7) -- (10.0,-3.7);
+        \foreach \v in {0.40,0.44,0.48,0.52,0.56}
+            \draw ({(\v-0.38)/0.22*8.0+0.6},-3.77) -- ({(\v-0.38)/0.22*8.0+0.6},-3.63) node[pos=0,below=1pt,font=\scriptsize] {\v};
+        \draw[oiB,line width=1.4pt] (2.200,-0.000) -- (5.727,-0.000); \fill[oiB] (3.945,-0.000) circle (1.6pt);
+        \node[font=\scriptsize,anchor=west,oiB] at (8.9,0) {our survey};
+        \onslide<2->{
+            \draw[oiB,line width=1.4pt] (1.182,-0.136) -- (4.745,-0.136); \fill[oiB] (2.964,-0.136) circle (1.6pt);
+            \draw[oiB,line width=1.4pt] (2.564,-0.273) -- (6.091,-0.273); \fill[oiB] (4.309,-0.273) circle (1.6pt);
+            \draw[oiB,line width=1.4pt] (3.109,-0.409) -- (6.636,-0.409); \fill[oiB] (4.855,-0.409) circle (1.6pt);
+            \draw[oiB,line width=1.4pt] (3.909,-0.546) -- (7.473,-0.546); \fill[oiB] (5.691,-0.546) circle (1.6pt);
+            \draw[oiB,line width=1.4pt] (2.018,-0.682) -- (5.545,-0.682); \fill[oiB] (3.800,-0.682) circle (1.6pt);
+            \draw[oiB,line width=1.4pt] (2.564,-0.818) -- (6.091,-0.818); \fill[oiB] (4.309,-0.818) circle (1.6pt);
+            \draw[oiB,line width=1.4pt] (2.091,-0.955) -- (5.655,-0.955); \fill[oiB] (3.873,-0.955) circle (1.6pt);
+            \draw[oiB,line width=1.4pt] (2.564,-1.091) -- (6.091,-1.091); \fill[oiB] (4.309,-1.091) circle (1.6pt);
+            \draw[oiB,line width=1.4pt] (2.200,-1.228) -- (5.727,-1.228); \fill[oiB] (3.945,-1.228) circle (1.6pt);
+            \draw[oiB,line width=1.4pt] (2.091,-1.364) -- (5.655,-1.364); \fill[oiB] (3.873,-1.364) circle (1.6pt);
+            \draw[rubineRed,line width=1.4pt] (4.382,-1.500) -- (7.909,-1.500); \fill[rubineRed] (6.127,-1.500) circle (1.6pt);
+            \draw[oiB,line width=1.4pt] (3.473,-1.637) -- (7.000,-1.637); \fill[oiB] (5.218,-1.637) circle (1.6pt);
+            \draw[oiB,line width=1.4pt] (1.182,-1.773) -- (4.745,-1.773); \fill[oiB] (2.964,-1.773) circle (1.6pt);
+            \draw[oiB,line width=1.4pt] (3.727,-1.910) -- (7.291,-1.910); \fill[oiB] (5.509,-1.910) circle (1.6pt);
+            \draw[oiB,line width=1.4pt] (2.818,-2.046) -- (6.382,-2.046); \fill[oiB] (4.600,-2.046) circle (1.6pt);
+            \draw[oiB,line width=1.4pt] (2.564,-2.182) -- (6.091,-2.182); \fill[oiB] (4.309,-2.182) circle (1.6pt);
+            \draw[oiB,line width=1.4pt] (1.655,-2.319) -- (5.182,-2.319); \fill[oiB] (3.436,-2.319) circle (1.6pt);
+            \draw[oiB,line width=1.4pt] (3.655,-2.455) -- (7.182,-2.455); \fill[oiB] (5.400,-2.455) circle (1.6pt);
+            \draw[oiB,line width=1.4pt] (3.655,-2.592) -- (7.182,-2.592); \fill[oiB] (5.400,-2.592) circle (1.6pt);
+            \draw[oiB,line width=1.4pt] (2.564,-2.728) -- (6.091,-2.728); \fill[oiB] (4.309,-2.728) circle (1.6pt);
+            \draw[oiB,line width=1.4pt] (1.473,-2.864) -- (5.000,-2.864); \fill[oiB] (3.255,-2.864) circle (1.6pt);
+            \draw[oiB,line width=1.4pt] (1.545,-3.001) -- (5.109,-3.001); \fill[oiB] (3.327,-3.001) circle (1.6pt);
+            \draw[oiB,line width=1.4pt] (2.818,-3.137) -- (6.382,-3.137); \fill[oiB] (4.600,-3.137) circle (1.6pt);
+            \draw[oiB,line width=1.4pt] (3.655,-3.274) -- (7.182,-3.274); \fill[oiB] (5.400,-3.274) circle (1.6pt);
+            \node[font=\scriptsize,anchor=west,rubineRed] at (8.9,-1.500) {misses};
+        }
+    \end{tikzpicture}
+
+    \onslide<2->{24 of 25 intervals catch $p$. The 95\% describes the \hl{procedure} (the rings), not any one interval.}
+\end{frame}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\section{Edfinity Quiz: Interpreting a Confidence Interval}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\begin{frame}
+\frametitle{Interpreting a confidence interval}
+
+\pq{A random sample of 400 BU students finds that 47\% drink coffee every day. A 95\% confidence interval for $p$, the proportion of \emph{all} BU students who drink coffee every day, is $(0.42,\ 0.52)$. Which statement is correct from the \textbf{Frequentist} perspective?}
+
+\begin{enumerate}[(a)]
+\item There is a 95\% probability that $p$ is between 0.42 and 0.52.
+\item 95\% of all samples of 400 students would have a sample proportion between 0.42 and 0.52.
+\solnMult{If we repeated this sampling process many times and built an interval each time, about 95\% of those intervals would contain $p$.}
+\item There is a 95\% probability that $\hat{p}$ is between 0.42 and 0.52.
+\end{enumerate}
+
+\end{frame}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+% \begin{frame}
+% \frametitle{Solution: Interpreting a confidence interval}
+%
+% \textbf{(c)} --- the 95\% describes the long-run success rate of the \emph{procedure}, not this particular interval.
+% \pause
+%
+% \medskip
+% Why the others fail:
+% \begin{itemize}
+% \item \textbf{(a)} Treats $p$ as random. To a Frequentist, $p$ is a fixed constant: $(0.42, 0.52)$ either contains it or it doesn't. (Hold on to this one --- it comes back later today.)
+% \pause
+% \item \textbf{(b)} Sample proportions vary around the \emph{true} $p$, not around our particular $\hat{p}=0.47$. A different sample gives a differently centered interval.
+% \pause
+% \item \textbf{(d)} $\hat{p}=0.47$ is already observed --- there is nothing random left about it, and it is always inside its own interval.
+% \end{itemize}
+%
+% \end{frame}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
@@ -181,6 +437,29 @@ Some images may be included under fair use guidelines (educational purposes).}}
     \textbf{Bayesian recipe:} start with a prior, update it with data via Bayes' rule, and reason directly about the posterior distribution of $\theta$.
 \end{frame}
 
+
+\begin{frame}
+    \frametitle{Prior $\times$ Likelihood $\to$ Posterior: A Picture}
+    {\small Before surveying, we believe $p$ (BU daily coffee drinkers) is probably near 0.5. Then we survey only $n = 20$ students: 7 drink coffee daily ($\hat{p} = 0.35$).}
+
+    \centering
+    \begin{tikzpicture}
+    \begin{axis}[width=10.5cm,height=5.4cm,xmin=0,xmax=1,ymin=0,ymax=7.8,axis lines=left,
+        xlabel={\small $p$},ytick=\empty,ylabel={\small plausibility},
+        ticklabel style={font=\scriptsize},legend style={font=\scriptsize,draw=none,at={(0.01,0.99)},anchor=north west,fill=none},
+        legend cell align=left,domain=0.002:0.998,samples=160]
+        \addplot[gray,very thick,dashed] {\betapdf{10}{10}{13.7362}};
+        \addlegendentry{prior: belief before data}
+        \onslide<2->{\addplot[oiB,very thick] {\betapdf{8}{14}{14.3028}};
+        \addlegendentry{likelihood: how well each $p$ explains 7 of 20}}
+        \onslide<3->{\addplot[rubineRed,ultra thick] {\betapdf{17}{23}{27.4887}};
+        \addlegendentry{posterior: belief after data}}
+    \end{axis}
+    \end{tikzpicture}
+
+    \onslide<3->{\small The posterior lands \hl{between} the prior (centered at 0.50) and the data (0.35): its mean is $17/40 \approx 0.43$.}
+\end{frame}
+
 \begin{frame}
     \frametitle{What Bayesian Methods Can Say}
     Because $\theta$ is treated as random, a Bayesian \hl{credible interval} $[a,b]$ really does support the statement
@@ -194,13 +473,61 @@ Some images may be included under fair use guidelines (educational purposes).}}
     \Note{That last part is the catch: a Bayesian answer always depends on the prior you started with, not just the data.}
 \end{frame}
 
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\section{Edfinity Quiz: Prior, Likelihood, Posterior}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\begin{frame}
+\frametitle{Prior, likelihood, posterior}
+
+\pq{Based on high-school stats, a coach believes a new player's free-throw success rate $p$ is probably around 0.70. In practice, the player makes $x=15$ of $n=20$ free throws, and the coach updates their belief about $p$. In Bayes' rule, what does the \textbf{likelihood} $f(x \mid p)$ represent here?}
+
+\begin{enumerate}[(a)]
+\item The coach's belief about $p$ before practice.
+\solnMult{The probability of making 15 of 20 free throws, for a given value of $p$.}
+\item The coach's updated belief about $p$ after practice.
+\item The probability that $p = 0.75$.
+\end{enumerate}
+
+\end{frame}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+% \begin{frame}
+% \frametitle{Solution: Prior, likelihood, posterior}
+%
+% \textbf{(b)} --- the likelihood is how probable the observed data are, \emph{if} $p$ took a particular value.
+% \pause
+%
+% \medskip
+% {\small
+% \renewcommand{\arraystretch}{1.2}
+% \begin{tabular}{>{\raggedright\arraybackslash}p{2.4cm} >{\raggedright\arraybackslash}p{7.2cm}}
+% \toprule
+% \textbf{Piece} & \textbf{In this example} \\
+% \midrule
+% Prior $f(p)$ & Belief about $p$ before practice: ``around 0.70'' \\
+% Likelihood $f(x\mid p)$ & $\binom{20}{15}\, p^{15}(1-p)^{5}$, a Binomial$(20, p)$ probability \\
+% Posterior $f(p\mid x)$ & Updated belief about $p$ after seeing 15/20 \\
+% \bottomrule
+% \end{tabular}
+% }
+% \pause
+%
+% \medskip
+% \textbf{(d)} $15/20 = 0.75$ is just the sample proportion $\hat{p}$. The posterior will typically land \emph{between} the prior guess (0.70) and the data (0.75) --- more in Lecture 34.
+%
+% \end{frame}
+
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 \section{Comparing the Two Perspectives}
 
 \begin{frame}
     \frametitle{Same Data, Two Questions}
-    A rapid test for a rare disease: prevalence $P(D)=0.01$, sensitivity $P(+\mid D) = 0.99$, specificity $P(-\mid D^c)=0.95$. A patient tests positive.
+    A rapid test for a rare disease: prevalence $P(D)=0.01$, sensitivity $P(+\mid D) = 0.99$, specificity $P(-\mid D^c)=0.95$. One patient takes the test, and the result is positive.
     \pause
 
     \medskip
@@ -243,8 +570,84 @@ Some images may be included under fair use guidelines (educational purposes).}}
 \end{frame}
 
 \begin{frame}
-    \frametitle{Frequentist vs.\ Bayesian: Probability and Prior Information}
-    \renewcommand{\arraystretch}{1.3}
+    \frametitle{Why 0.83? Picture 10,000 Patients}
+    {\small $D$ = has the disease, \; $D^c$ = healthy. \; Each arrow shows the conditional probability of that branch.}
+
+    \centering
+    \begin{tikzpicture}[x=1cm,y=0.9cm,
+        box/.style={draw,rounded corners=3pt,thick,align=center,font=\small,minimum width=2.2cm,minimum height=0.75cm},
+        lab/.style={font=\scriptsize,fill=white,inner sep=1pt,align=center}]
+        \path[use as bounding box] (-0.4,-3.1) rectangle (10.6,2.55);
+        \node[box,minimum width=1.7cm] (all) at (0.45,0) {10,000\\patients};
+        \node[box,rubineRed] (sick) at (3.85,1.3) {100 sick};
+        \node[box,oiB] (well) at (3.85,-1.3) {9,900 healthy};
+        \draw[thick,-{Stealth}] (all.east) -- (sick.west) node[lab,midway,above left=0pt] {$P(D)$\\$= 0.01$};
+        \draw[thick,-{Stealth}] (all.east) -- (well.west) node[lab,midway,below left=0pt] {$P(D^c)$\\$= 0.99$};
+        \onslide<2->{
+            \node[box,rubineRed] (sp) at (9.0,2.05) {99 test $+$};
+            \node[box,gray] (sn) at (9.0,0.75) {1 test $-$};
+            \node[box,oiB] (wp) at (9.0,-0.75) {495 test $+$};
+            \node[box,gray] (wn) at (9.0,-2.05) {9,405 test $-$};
+            \draw[thick,-{Stealth}] (sick.east) -- (sp.west) node[lab,midway,sloped,above=1pt,fill=none] {$P(+ \mid D) = 0.99$};
+            \draw[thick,-{Stealth}] (sick.east) -- (sn.west) node[lab,midway,sloped,below=1pt,fill=none] {$P(- \mid D) = 0.01$};
+            \draw[thick,-{Stealth}] (well.east) -- (wp.west) node[lab,midway,sloped,above=1pt,fill=none] {$P(+ \mid D^c) = 0.05$};
+            \draw[thick,-{Stealth}] (well.east) -- (wn.west) node[lab,midway,sloped,below=1pt,fill=none] {$P(- \mid D^c) = 0.95$};
+        }
+        \onslide<3->{
+            \draw[sunY,line width=2.5pt,rounded corners=5pt] (7.75,2.55) rectangle (10.25,1.55);
+            \draw[sunY,line width=2.5pt,rounded corners=5pt] (7.75,-0.25) rectangle (10.25,-1.25);
+            \node[font=\small] at (5.1,-3.05) {All positives: $99 + 495 = 594$. \quad
+                $P(D^c \mid +) = 495/594 \approx \mathbf{0.83}$};
+        }
+    \end{tikzpicture}
+\end{frame}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\section{Edfinity Quiz: What a p-value Is (and Isn't)}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\begin{frame}
+\frametitle{What a p-value is (and isn't)}
+
+\pq{In the disease-screening example, the $p$-value for the positive test was 0.05. Which statement correctly interprets this $p$-value?}
+
+\begin{enumerate}[(a)]
+\item There is a 5\% chance that the patient is healthy.
+\item There is a 95\% chance that the patient has the disease.
+\solnMult{If the patient were healthy, there would be a 5\% chance of a positive test.}
+\item If the patient had the disease, there would be a 5\% chance of a positive test.
+\end{enumerate}
+
+\end{frame}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+% \begin{frame}
+% \frametitle{Solution: What a p-value is (and isn't)}
+%
+% \textbf{(c)} --- a $p$-value conditions on $H_0$: \; $p\text{-value} = P(\text{data this extreme} \mid H_0) = P(+ \mid \text{healthy}) = 0.05$.
+% \pause
+%
+% \medskip
+% Why the others fail:
+% \begin{itemize}
+% \item \textbf{(a)} and \textbf{(b)} flip the conditioning to $P(H_0 \mid \text{data})$ --- that's the \emph{Bayesian} question. Its actual answer is $P(\text{healthy}\mid +) \approx 0.83$, nowhere near 0.05!
+% \pause
+% \item \textbf{(d)} Conditions on the wrong group: $P(+\mid D)$ is the sensitivity, which is $0.99$.
+% \end{itemize}
+% \pause
+%
+% \medskip
+% \Note{Reading a $p$-value as ``the probability $H_0$ is true'' is one of the most common mistakes in statistics. A Frequentist $p$-value never gives you that probability.}
+%
+% \end{frame}
+
+\begin{frame}
+    \frametitle{Frequentist vs.\ Bayesian: Key Differences}
+    \small
+    \renewcommand{\arraystretch}{1.2}
     \begin{tabular}{>{\raggedright\arraybackslash}p{4.7cm} >{\raggedright\arraybackslash}p{4.7cm}}
     \toprule
     \textbf{Frequentist} & \textbf{Bayesian} \\
@@ -252,6 +655,7 @@ Some images may be included under fair use guidelines (educational purposes).}}
     Probability = long-run frequency of a repeatable event & Probability = degree of belief / plausibility \\
     Parameter is fixed; data is random & Parameter is random; conditioned on the observed data \\
     Does not formally incorporate prior knowledge & Explicitly encodes prior knowledge as a distribution \\
+    Inference: confidence intervals, $p$-values, point estimates & Inference: posterior distribution, credible intervals \\
     \bottomrule
     \end{tabular}
 \end{frame}
@@ -261,11 +665,80 @@ Some images may be included under fair use guidelines (educational purposes).}}
     \begin{itemize}
         \item \textbf{Frequentist} methods are attractive when we want conclusions that don't depend on subjective prior beliefs, and when we care about long-run performance of a procedure (e.g.\ regulatory settings, like FDA drug trials).
         \pause
-        \item \textbf{Bayesian} methods are attractive when relevant prior information exists and should inform the analysis, or when we want to reason directly about the probability of a hypothesis rather than about a repeatable sampling process.
+        \item \textbf{Bayesian} methods are worth the extra effort when:
+        \begin{itemize}
+            \item data are \hl{scarce} but we know something beforehand (e.g.\ a drug trial with only 6 patients);
+            \item evidence \hl{arrives over time} and we must act as it does (e.g.\ updating a diagnosis after each test);
+            \item we need the probability of a \hl{hypothesis}, not the probability of the \hl{data}.
+        \end{itemize}
         \pause
         \item With \hl{enough data}, the two approaches tend to \hl{agree} --- the data overwhelms the prior, and both give similar point estimates and intervals.
     \end{itemize}
 \end{frame}
+
+\begin{frame}
+    \frametitle{More Data: The Data Swamps the Prior}
+    {\small Same prior. Now survey $n = 400$ students: 188 drink coffee daily ($\hat{p} = 0.47$).}
+
+    \centering
+    \begin{tikzpicture}
+    \begin{axis}[width=10.5cm,height=5.4cm,xmin=0,xmax=1,ymin=0,ymax=20,axis lines=left,
+        xlabel={\small $p$},ytick=\empty,ylabel={\small plausibility},
+        ticklabel style={font=\scriptsize},legend style={font=\scriptsize,draw=none,at={(0.99,0.98)},anchor=north east},
+        legend cell align=left,samples=200]
+        \addplot[gray,very thick,dashed,domain=0.002:0.998] {\betapdf{10}{10}{13.7362}};
+        \addlegendentry{prior}
+        \addplot[oiB,very thick,domain=0.3:0.65] {\betapdf{189}{213}{279.3121}};
+        \addlegendentry{likelihood (188 of 400)}
+        \onslide<2->{\addplot[rubineRed,ultra thick,domain=0.3:0.65] {\betapdf{198}{222}{291.8415}};
+        \addlegendentry{posterior}}
+    \end{axis}
+    \end{tikzpicture}
+
+    \onslide<2->{\small Posterior $\approx$ likelihood. With enough data, a reasonable prior barely matters, so Bayesian and Frequentist answers \hl{agree}.}
+\end{frame}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\section{Edfinity Quiz: Confidence vs.\ Credible Intervals}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\begin{frame}
+\frametitle{Confidence vs.\ credible intervals}
+
+\pq{Return to the coffee survey (400 BU students, $\hat{p}=0.47$). A Bayesian analysis using a flat (uniform) prior gives a 95\% \textbf{credible} interval of $(0.42,\ 0.52)$ --- the same numbers as the confidence interval. Which statement can be justified by the credible interval but \emph{not} by the confidence interval?}
+
+\begin{enumerate}[(a)]
+\solnMult{Given the data and the prior, there is a 95\% probability that $p$ is between 0.42 and 0.52.}
+\item If we repeated the survey many times, about 95\% of the intervals would contain $p$.
+\item The true value of $p$ is exactly 0.47.
+\item The interval would be the same no matter which prior we chose.
+\end{enumerate}
+
+\end{frame}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+% \begin{frame}
+% \frametitle{Solution: Confidence vs.\ credible intervals}
+%
+% \textbf{(a)} --- \emph{wrong} for a confidence interval (first quiz), but \emph{right} for a credible interval, because a Bayesian treats $p$ as random.
+% \pause
+%
+% \begin{itemize}
+% \item \textbf{(b)} The Frequentist long-run guarantee --- that's the confidence interval's meaning.
+% \pause
+% \item \textbf{(c)} Neither approach claims this; 0.47 is only the estimate.
+% \pause
+% \item \textbf{(d)} A credible interval always depends on the prior; with $n=400$ a reasonable prior matters little, but a strong one could shift it.
+% \end{itemize}
+% \pause
+%
+% \medskip
+% \Note{Same numbers, different meanings: with enough data the approaches agree numerically, but answer different questions.}
+%
+% \end{frame}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
@@ -279,6 +752,70 @@ Some images may be included under fair use guidelines (educational purposes).}}
     \end{itemize}
     \medskip
     We'll share out a few answers as a class before moving on.
+\end{frame}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\begin{frame}
+    \frametitle{Worksheet Debrief: Scenarios 1--3}
+    \footnotesize
+    \renewcommand{\arraystretch}{1.2}
+    \begin{tabular}{>{\raggedright\arraybackslash}p{3.6cm} >{\raggedright\arraybackslash}p{1.9cm} >{\raggedright\arraybackslash}p{4.3cm}}
+    \toprule
+    \textbf{Scenario} & \textbf{Reasoning} & \textbf{Why} \\
+    \midrule
+    1. FDA approves a drug because $p < 0.05$
+    & \uncover<2->{\hl{Frequentist}}
+    & \uncover<2->{$p$-value $=P(\text{data this extreme}\mid H_0)$; the 0.05 cutoff controls the long-run Type I error rate.} \\
+    2. Doctor updates belief after each test, factoring in how rare the disease is
+    & \uncover<3->{\hl{Bayesian}}
+    & \uncover<3->{Prevalence is the \emph{prior}; each test result updates it into a \emph{posterior}.} \\
+    3. Pollster's 95\% CI that ``captures the true support 95\% of the time''
+    & \uncover<4->{\hl{Frequentist}}
+    & \uncover<4->{The 95\% is a guarantee about the \emph{procedure} over repeated samples, not about this one interval.} \\
+    \bottomrule
+    \end{tabular}
+\end{frame}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\begin{frame}
+    \frametitle{Worksheet Debrief: Scenarios 4--6}
+    \footnotesize
+    \renewcommand{\arraystretch}{1.2}
+    \begin{tabular}{>{\raggedright\arraybackslash}p{3.6cm} >{\raggedright\arraybackslash}p{1.9cm} >{\raggedright\arraybackslash}p{4.3cm}}
+    \toprule
+    \textbf{Scenario} & \textbf{Reasoning} & \textbf{Why} \\
+    \midrule
+    4. ``I'm pretty sure it's going to rain --- the sky looks like the last few times''
+    & \uncover<2->{\hl{Bayesian}}
+    & \uncover<2->{A personal degree of belief about a one-time event, informed by past experience.} \\
+    5. Quality control: a good batch is wrongly rejected only 5\% of the time
+    & \uncover<3->{\hl{Frequentist}}
+    & \uncover<3->{The 5\% is a long-run error rate of a repeatable procedure --- exactly a Type I error rate $\alpha$.} \\
+    6. Forecaster: ``70\% chance of rain tomorrow''
+    & \uncover<4->{\hl{Either!}}
+    & \uncover<4->{It depends on what the 70\% is \emph{about} --- see next slide.} \\
+    \bottomrule
+    \end{tabular}
+\end{frame}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\begin{frame}
+    \frametitle{The Hard Case: ``70\% Chance of Rain''}
+    \begin{itemize}
+        \item \textbf{Frequentist reading:} among all the days with weather conditions like tomorrow's, it rained on about 70\% of them. The probability is a \hl{long-run frequency} over repeatable situations.
+        \pause
+        \item \textbf{Bayesian reading:} tomorrow happens only once. The 70\% is the forecaster's \hl{degree of belief} that it will rain, given the data and their models.
+    \end{itemize}
+    \pause
+
+    \textbf{Takeaway:} to classify a probability statement, ask
+    \begin{itemize}
+        \item Is it about how a \emph{repeatable procedure} behaves in the long run? $\Rightarrow$ Frequentist
+        \item Is it about how plausible something is \emph{given the evidence}? $\Rightarrow$ Bayesian
+    \end{itemize}
 \end{frame}
 
 \begin{frame}

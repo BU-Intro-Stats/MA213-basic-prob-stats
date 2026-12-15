@@ -3,25 +3,30 @@
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \begin{frame}
     \frametitle{Lesson Plan}
+    \footnotesize
     \begin{itemize}
-        \item 5 min Lecture (4 slides): A Continuous Parameter --- drug trial motivation, discrete/continuous RV reminder, Bayes' rule for RVs, evidence as normalizing constant
-        \item 4 min Lecture (3 slides): Likelihood and Prior on a Grid --- binomial likelihood, encoding prior belief, computing a discrete posterior
-        \item 5 min Lecture (5 slides): From Discrete to Continuous --- likelihood as a continuous curve, continuous prior, the Beta distribution and its properties
-        \item 4 min Lecture (2 slides): The Beta-Binomial Model --- conjugacy derivation, update rule
-        \item 9 min Think/Pair/Share (1 slide): \textit{Updating a Beta Prior} worksheet --- apply the update rule to a new dataset and compare priors of different strength (see \texttt{Lecture34\_worksheet.tex})
-        \item 4 min Lecture (2 slides): Example: Back to the Drug Trial --- worked posterior, visualizing the update
-        \item 5 min Lecture (4 slides): The Influence of the Prior --- five oncologists, five posteriors; balancing prior and data as $n$ grows
-        \item 2 min Lecture (1 slide): Sequential Updating, Revisited --- Beta-Binomial specializes the general sequential-update rule from Lecture 33
-        \item 4 min Lecture (2 slides): Credible Intervals --- definition, visualizing the drug-trial posterior with the shaded 95\% interval, contrast with Frequentist CI interpretation
-        \item 3 min Edfinity Quiz (1 slide): Computing a Credible Interval in R --- \texttt{qbeta()} vs.\ \texttt{dbeta()}, correct tail probabilities, correct posterior parameters
-        \item 2 min Lecture (1 slide): Summary
+        \item 1.5 min Agenda, learning objectives, announcements
+        \item 4 min Lecture: A Continuous Parameter --- drug trial motivation (the scarce-data case from Lecture 31), Bayes' rule for a continuous $p$, evidence as normalizing constant
+        \item 4.5 min Lecture: Likelihood and Prior on a Grid --- binomial likelihood, encoding prior belief, computing a discrete posterior, bar-chart picture of the update
+        \item 4 min Lecture: From Discrete to Continuous --- likelihood as a continuous curve, the Beta distribution and its properties
+        \item 1.5 min Edfinity quiz: Choosing a Beta prior (the coach from Lecture 31)
+        \item 4 min Lecture: The Beta-Binomial Model --- conjugacy derivation, update rule
+        \item 2 min Edfinity quiz: The Beta-Binomial update (the coffee survey from Lecture 31)
+        \item 8 min Think/Pair/Share: \textit{Updating a Beta Prior} worksheet --- apply the update rule to a new dataset and compare priors of different strength
+        \item 2 min Worksheet debrief: both posteriors, which prior is stronger, what happens with $n = 100$
+        \item 3.5 min Lecture: Example: Back to the Drug Trial --- worked posterior, visualizing the update
+        \item 5 min Lecture: The Influence of the Prior --- five oncologists, five posteriors; balancing prior and data as $n$ grows
+        \item 2 min Lecture: Sequential Updating, Revisited --- Beta-Binomial specializes the sequential-update rule from Lecture 33
+        \item 3.5 min Lecture: Credible Intervals --- definition, shaded 95\% interval, contrast with the Frequentist CI
+        \item 2 min Edfinity quiz: Computing a credible interval in R
+        \item 1.5 min Lecture: Summary
     \end{itemize}
 \end{frame}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-% Total: 47 min content + ~3 min buffer for agenda/LO/announcements and pacing slack = 50 min
-% Total slides: 26 (25 lecture/activity slides + 1 quiz slide), ~1.8 min/slide on average --
-% in line with Lectures 31--33's pacing, so this looks feasible.
+% Total: 49 min, leaving ~1 min of buffer.
 % Activity placed right after the Beta-Binomial update rule is derived, so students apply it
 % themselves on a fresh example before the lecture works through the drug-trial reveal.
+% If pacing is tight, leave the R quiz for Edfinity practice outside class, or cut the
+% worksheet to 3 min solo + 3 min pairs.
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%

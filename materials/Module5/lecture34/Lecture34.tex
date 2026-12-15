@@ -4,17 +4,17 @@
 
 % Option 1: Slides with solutions
 
-\documentclass[slidestop,compress,mathserif]{beamer}
-\newcommand{\soln}[1]{\textit{#1}}
-\newcommand{\solnGr}[1]{#1}
+% \documentclass[slidestop,compress,mathserif]{beamer}
+% \newcommand{\soln}[1]{\textit{#1}}
+% \newcommand{\solnGr}[1]{#1}
 
 % Option 2: Handouts without solutions
 
-% \documentclass[11pt,containsverbatim,handout]{beamer}
-% \usepackage{pgfpages}
-% \pgfpagesuselayout{resize to}[letterpaper,landscape,border shrink=5mm]
-% \newcommand{\soln}[1]{ }
-% \newcommand{\solnGr}{ }
+\documentclass[11pt,containsverbatim,handout]{beamer}
+\usepackage{pgfpages}
+\pgfpagesuselayout{resize to}[letterpaper,landscape,border shrink=5mm]
+\newcommand{\soln}[1]{ }
+\newcommand{\solnGr}{ }
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 % Style
@@ -23,6 +23,10 @@
 \def\chp9@path{../../../Chp 9}
 \input{../../lec_style.tex}
 \usepackage{booktabs}
+\usepackage{array}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.16}
+\usetikzlibrary{arrows.meta}
 \graphicspath{{figures/}}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -73,53 +77,56 @@ Some images may be included under fair use guidelines (educational purposes).}}
 
 \begin{frame}
     \frametitle{Motivating Example: A Phase 1 Drug Trial}
-    A biotech company runs a small Phase 1 trial of a new cancer drug on $n=6$ patients. Let $p$ = probability that a patient responds to the drug.
+    A biotech company runs a small Phase 1 trial of a new cancer drug on $n=6$ patients. A patient \hl{responds} if their tumor shrinks.
+
+    \smallskip
+    The unknown ``parameter'' is the drug's \hl{response rate} $p$: the probability that a patient given the drug responds.
     \pause
 
-    \medskip
+    \smallskip
     \textbf{Data:} of the 6 patients, $x=2$ respond.
     \pause
 
-    \medskip
     \dq{What should we now believe about $p$?}
     \pause
 
-    \medskip
     We need two ingredients:
     \begin{enumerate}
-    \item A \hl{likelihood} (data model): how likely is the observed data under each value of $p$?
+    \item A \hl{likelihood}: how probable are the data for each value of $p$?
     \item A \hl{prior}: what did we believe about $p$ \textbf{before} running the trial?
     \end{enumerate}
+    \pause
 
-    \medskip
-    Here, $p$ is a \emph{continuous} parameter, so we need to extend Bayes' rule to continuous random variables.
+    With \hl{scarce data}, Bayesian methods earn their keep (Lecture 31). New today: $p$ can be \emph{any} value in $[0,1]$, a \hl{continuous} parameter.
 \end{frame}
 
-\begin{frame}
-\frametitle{Random Variables: A Quick Reminder}
-
-\textbf{Discrete} random variables take values in a countable set (e.g., $\{0, 1, 2, \dots, n\}$) and are described by a \hl{probability mass function} (PMF):
-\[
-P(X = x) = f(x), \qquad \sum_x f(x) = 1.
-\]
-
-\pause
-\medskip
-
-\textbf{Continuous} random variables take values in an interval (e.g., $[0, 1]$) and are described by a \hl{probability density function} (PDF):
-\[
-P(a \le X \le b) = \int_a^b f(x)\, dx, \qquad \int f(x)\, dx = 1.
-\]
-
-\pause
-\medskip
-
-\textbf{Bayesian view:} treat the unknown parameter $p$ itself as a random variable, with its own distribution $f(p)$.
-
-\end{frame}
+% Cut for time (discrete vs. continuous random variables were covered in Module 2).
+% \begin{frame}
+% \frametitle{Random Variables: A Quick Reminder}
+%
+% \textbf{Discrete} random variables take values in a countable set (e.g., $\{0, 1, 2, \dots, n\}$) and are described by a \hl{probability mass function} (PMF):
+% \[
+% P(X = x) = f(x), \qquad \sum_x f(x) = 1.
+% \]
+%
+% \pause
+% \medskip
+%
+% \textbf{Continuous} random variables take values in an interval (e.g., $[0, 1]$) and are described by a \hl{probability density function} (PDF):
+% \[
+% P(a \le X \le b) = \int_a^b f(x)\, dx, \qquad \int f(x)\, dx = 1.
+% \]
+%
+% \pause
+% \medskip
+%
+% \textbf{Bayesian view:} treat the unknown parameter $p$ itself as a random variable, with its own distribution $f(p)$.
+%
+% \end{frame}
 
 \begin{frame}
     \frametitle{Recall: Bayes' Rule for Random Variables}
+    \textbf{We want:} $f(p \mid x)$, what we believe about $p$ \emph{given} the data $x$.
     \[
     \underbrace{f(p \mid x)}_{\text{posterior}} \;=\; \frac{\overbrace{f(x \mid p)}^{\text{likelihood}}\;\overbrace{f(p)}^{\text{prior}}}{\underbrace{f(x)}_{\text{evidence}}} \;\propto\; f(x\mid p)\cdot f(p)
     \]
@@ -130,7 +137,7 @@ P(a \le X \le b) = \int_a^b f(x)\, dx, \qquad \int f(x)\, dx = 1.
 
     \pause
     \medskip
-    Now, Bayes' rule will allow us to take our prior beliefs about $p$ (encoded in continuous $f(p)$), combine them with the data, and produce a continuous posterior distribution $f(p \mid x)$.
+    \textbf{Bayesian view:} treat the unknown $p$ itself as a random variable. Since $p$ is continuous, the prior $f(p)$ and the posterior $f(p \mid x)$ are \hl{densities} (pdfs, Module 2): curves over $[0,1]$ with total area 1.
 \end{frame}
 
 \begin{frame}
@@ -143,13 +150,12 @@ f(x) &\;=\; \int f(x \mid p)\, f(p)\, dp \quad \text{(continuous)} \\
 \end{align*}
 
 \pause
-\medskip
 
 So we often drop it and just write
 \[
-f(p \mid x) \;\propto\; f(x \mid p)\, f(p) \;=\; L(p \mid x)\, f(p).
+f(p \mid x) \;\propto\; f(x \mid p)\, f(p) \;=\; L(p)\, f(p),
 \]
-In words:
+with $L(p)$ the likelihood function from Lecture 32. In words:
 \begin{center}
 \textbf{Posterior $\propto$ likelihood $\times$ prior.}
 \end{center}
@@ -161,18 +167,18 @@ In words:
 
 \begin{frame}
     \frametitle{The Binomial Likelihood}
-    If $n$ patients independently respond with probability $p$, then $X \mid p \sim Binomial(n,p)$:
+    \setlength{\abovedisplayskip}{5pt}\setlength{\belowdisplayskip}{5pt}
+    Let $X$ = the number of patients who respond. If the $n$ patients respond independently, each with probability $p$:
     \[
-    P(X=x \mid p) = \binom{n}{x}p^x(1-p)^{n-x}
+    X \mid p \sim Binomial(n,p), \qquad P(X=x \mid p) = \binom{n}{x}p^x(1-p)^{n-x}
     \]
     \pause
 
-    \medskip
-    For our trial ($n=6$, $x=2$), evaluate the likelihood at five candidate values of $p$:
+    For our trial, $L(p) = P(X=2 \mid p)$: the chance of 2 responders in 6 patients \emph{if} the response rate is $p$.
     \[
-    \renewcommand{\arraystretch}{1.2}
+    \renewcommand{\arraystretch}{1.05}
     \begin{array}{c|c|c}
-    p & \binom{6}{2}p^2(1-p)^4 & L(p \mid x=2) \\
+    p & \binom{6}{2}p^2(1-p)^4 & L(p) \\
     \hline
     0.1 & 15(0.1)^2(0.9)^4 & 0.098 \\
     0.3 & 15(0.3)^2(0.7)^4 & 0.324 \\
@@ -200,30 +206,62 @@ In words:
     \bottomrule
     \end{tabular}
     \end{center}
+
+    Before the trial: a 45\% chance that $p=0.1$, and only a 3\% chance that $p=0.9$. The five probabilities add to 1.
 \end{frame}
+
+% \fillin{n}{entry}: a table entry that appears on overlay n, in blue on the step where it is filled in
+\newcommand{\fillin}[2]{\uncover<#1->{\color<#1| handout:0>{oiB}#2}}
 
 \begin{frame}
     \frametitle{Computing the Posterior}
+    Same table as Lecture 33, with one row per candidate value of $p$:
     \begin{center}
-    \renewcommand{\arraystretch}{1.3}
+    \renewcommand{\arraystretch}{1.2}
     \begin{tabular}{c c c c c}
     \toprule
-    $p$ & Prior $f_0(p)$ & Likelihood $L(p \mid x)$ & Product & Posterior $f(p\mid x)$ \\
+    $p$ & Prior & Likelihood & Product & Posterior \\[-0.35em]
+    & {\scriptsize\color{gray}$f_0(p)$} & {\scriptsize\color{gray}$L(p) = P(X=2\mid p)$} & {\scriptsize\color{gray}prior $\times$ likelihood} & {\scriptsize\color{gray}product $\div$ evidence} \\
     \midrule
-    0.1 & 0.45 & 0.098 & 0.044 & 0.245 \\
-    0.3 & 0.30 & 0.324 & 0.097 & \textbf{0.538} \\
-    0.5 & 0.15 & 0.234 & 0.035 & 0.194 \\
-    0.7 & 0.07 & 0.060 & 0.004 & 0.023 \\
-    0.9 & 0.03 & 0.001 & 0.000 & $\approx 0$ \\
+    0.1 & 0.45 & 0.098 & \fillin{2}{0.0441} & \fillin{4}{0.244} \\
+    0.3 & 0.30 & 0.324 & \fillin{2}{0.0972} & \fillin{4}{\textbf{0.538}} \\
+    0.5 & 0.15 & 0.234 & \fillin{2}{0.0351} & \fillin{4}{0.194} \\
+    0.7 & 0.07 & 0.060 & \fillin{2}{0.0042} & \fillin{4}{0.023} \\
+    0.9 & 0.03 & 0.001 & \fillin{2}{0.0000} & \fillin{4}{$\approx 0$} \\
     \midrule
-    \multicolumn{3}{r}{Total:} & 0.181 & 1.000 \\
+    \multicolumn{3}{r}{\uncover<3->{Evidence $f(x)$:}} & \fillin{3}{0.1806} & \fillin{4}{1.000} \\
     \bottomrule
     \end{tabular}
     \end{center}
-    \pause
+    \vspace{-0.4em}
+    % one line per step: how the entries just revealed were filled in (lecture mode only)
+    \small
+    \only<1| handout:0>{\textbf{Prior, likelihood:} the two tables we just built.}%
+    \only<2| handout:0>{\textcolor{oiB}{\textbf{Product}} $=$ prior $\times$ likelihood. For $p=0.3$: $0.30 \times 0.324 = 0.0972$.}%
+    \only<3| handout:0>{\textcolor{oiB}{\textbf{Evidence}} $=$ sum of the products: $0.0441 + 0.0972 + 0.0351 + 0.0042 + 0.0000 = 0.1806$.}%
+    \only<4->{{\color<4| handout:0>{oiB}\textbf{Posterior}} $=$ product $\div$ evidence. For $p=0.3$: $0.0972/0.1806 \approx 0.538$.}
+\end{frame}
 
-    \medskip
-    Same discrete Bayes' rule as Lecture 33 --- just with $p$ restricted to a 5-point grid.
+\begin{frame}
+    \frametitle{Prior $\times$ Likelihood $\to$ Posterior, on the Grid}
+    \centering
+    \begin{tikzpicture}
+    \begin{axis}[ybar,bar width=9pt,width=10.6cm,height=5.3cm,ymin=0,ymax=0.78,
+        axis lines=left,xmin=0,xmax=1,xtick={0.1,0.3,0.5,0.7,0.9},
+        xlabel={\small $p$},ylabel={\small probability},ytick={0,0.2,0.4,0.6},
+        ticklabel style={font=\scriptsize},
+        legend style={font=\scriptsize,draw=none,fill=none,at={(0.99,0.98)},anchor=north east},
+        legend cell align=left,area legend]
+        \addplot[fill=gray!55,draw=gray] coordinates {(0.1,0.45) (0.3,0.30) (0.5,0.15) (0.7,0.07) (0.9,0.03)};
+        \addlegendentry{prior $f_0(p)$}
+        \onslide<2->{\addplot[fill=oiB,draw=oiB] coordinates {(0.1,0.137) (0.3,0.452) (0.5,0.327) (0.7,0.083) (0.9,0.002)};
+        \addlegendentry{likelihood $L(p)$, rescaled to sum to 1}}
+        \onslide<3->{\addplot[fill=rubineRed,draw=rubineRed] coordinates {(0.1,0.244) (0.3,0.538) (0.5,0.194) (0.7,0.023) (0.9,0.000)};
+        \addlegendentry{posterior $f(p \mid x)$}}
+    \end{axis}
+    \end{tikzpicture}
+
+    \onslide<3->{\small The prior favors $p = 0.1$; the data favor $p = 0.3$. The posterior sides with the data but keeps real weight on $0.1$ --- the coffee-survey picture from Lecture 31, with bars instead of curves.}
 \end{frame}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -234,27 +272,28 @@ In words:
     \frametitle{The Likelihood as a Continuous Curve}
     We restricted $p$ to a handful of values. Now let $p$ take \emph{any} value in $[0,1]$.
     \begin{center}
-        \includegraphics[width=0.80\textwidth]{likelihood_example.pdf}
+        \includegraphics[width=0.68\textwidth]{likelihood_example.pdf}
     \end{center}
-    Just like we saw in Lecture 32, the likelihood $L(p \mid x=2)$ traces out a smooth curve --- peaking at the MLE, $\hat{p}=2/6\approx 0.33$.
+    Just like we saw in Lecture 32, the likelihood $L(p)$ traces out a smooth curve --- peaking at the MLE, $\hat{p}=2/6\approx 0.33$.
 \end{frame}
 
 
-\begin{frame}
-    \frametitle{A continuous prior for $p$}
-    Now we need a continuous prior $f(p)$, and the sum over the grid becomes an integral:
-    \[
-    \boxed{f(p\mid x) = \frac{L(p \mid x)\cdot f(p)}{\int_0^1 L(p \mid x)\cdot f(p)\,dp} \;\propto\; L(p \mid x)\cdot f(p)}
-    \]
-    \pause
-
-    \medskip
-    We usually ignore the normalizing denominator and just write $f(p\mid x) \propto L(p \mid x)\cdot f(p)$.
-\end{frame}
+% Cut for time: the integral form and the proportionality are on ``The Evidence Is Just a Normalizing Constant.''
+% \begin{frame}
+%     \frametitle{A continuous prior for $p$}
+%     Now we need a continuous prior $f(p)$, and the sum over the grid becomes an integral:
+%     \[
+%     \boxed{f(p\mid x) = \frac{L(p \mid x)\cdot f(p)}{\int_0^1 L(p \mid x)\cdot f(p)\,dp} \;\propto\; L(p \mid x)\cdot f(p)}
+%     \]
+%     \pause
+%
+%     \medskip
+%     We usually ignore the normalizing denominator and just write $f(p\mid x) \propto L(p \mid x)\cdot f(p)$.
+% \end{frame}
 
 \begin{frame}
     \frametitle{The Beta Distribution}
-    The \hl{Beta distribution} is a flexible family of distributions on $[0,1]$, with shape parameters $\alpha>0$ and $\beta>0$:
+    A continuous posterior needs a continuous prior $f(p)$ on $[0,1]$. The \hl{Beta distribution} is a flexible family of such distributions, with shape parameters $\alpha>0$ and $\beta>0$:
     \[
     f(p) = \frac{\Gamma(\alpha+\beta)}{\Gamma(\alpha)\Gamma(\beta)}\,p^{\alpha-1}(1-p)^{\beta-1}
     \]
@@ -267,7 +306,7 @@ In words:
 \begin{frame}[fragile]
     \frametitle{Shapes of the Beta Distribution}
     \begin{center}
-        \includegraphics[width=0.95\textwidth]{beta_shapes.pdf}
+        \includegraphics[width=0.9\textwidth]{beta_shapes.pdf}
     \end{center}
     \begin{itemize}
         \item $\alpha=\beta=1$: uniform (no prior preference)
@@ -292,12 +331,53 @@ In words:
     $Beta(5,5)$ has mean 0.5, like having seen 5 successes and 5 failures. $Beta(1,1)$ is uniform, like having seen 1 success and 1 failure.
 \end{frame}
 
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\section{Edfinity Quiz: Choosing a Beta Prior}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\begin{frame} % question shown in the handout; \solnMult marks the answer in lecture mode only
+\frametitle{Choosing a Beta prior}
+
+\pq{Recall the coach from Lecture 31, who believes a new player's free-throw success rate $p$ is around 0.70. Suppose the coach holds this belief about as firmly as if they had already watched the player take \textbf{10 shots}. Which prior encodes this belief?}
+
+\begin{enumerate}[(a)]
+\solnMult{$Beta(7,3)$}
+\item $Beta(3,7)$
+\item $Beta(70,30)$
+\item $Beta(0.7,0.3)$
+\end{enumerate}
+
+\end{frame}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+% \begin{frame}
+% \frametitle{Solution: Choosing a Beta prior}
+%
+% \textbf{(a)} --- we need prior mean $\alpha/(\alpha+\beta) = 0.70$ \emph{and} prior ``sample size'' $\alpha+\beta = 10$: 7 prior successes, 3 prior failures.
+% \pause
+%
+% \medskip
+% Why the others fail:
+% \begin{itemize}
+% \item \textbf{(b)} Swaps successes and failures: the mean is $3/10 = 0.30$.
+% \pause
+% \item \textbf{(c)} Right mean (0.70), but as firm as having watched \emph{100} shots --- a much stronger prior.
+% \pause
+% \item \textbf{(d)} Right mean (0.70), but $\alpha+\beta = 1$: weaker than having watched a single shot.
+% \end{itemize}
+%
+% \end{frame}
+
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 \section{The Beta-Binomial Model}
 
 \begin{frame}
     \frametitle{The Beta-Binomial Model}
+    \setlength{\abovedisplayskip}{4pt}\setlength{\belowdisplayskip}{4pt}
     Combine the Beta prior with the Binomial likelihood:
     \begin{align*}
     \text{Prior:} \quad & p \sim Beta(\alpha,\beta) \\
@@ -305,74 +385,209 @@ In words:
     \end{align*}
     \pause
 
-    \medskip
-    Apply Bayes' rule:
+    Apply Bayes' rule. The parts that come from the \textcolor{oiB}{data} are in blue:
     \begin{align*}
-    f(p\mid x) &\propto L(p \mid x)\cdot f(p) \\
-    &\propto p^x(1-p)^{n-x}\cdot p^{\alpha-1}(1-p)^{\beta-1} \\
-    &= p^{(\alpha+x)-1}(1-p)^{(\beta+n-x)-1}
+    f(p\mid x) &\propto L(p)\cdot f(p) && {\scriptsize\color{gray}\text{likelihood $\times$ prior}} \\
+    &\propto p^{\textcolor{oiB}{x}}(1-p)^{\textcolor{oiB}{n-x}}\cdot p^{\alpha-1}(1-p)^{\beta-1} && {\scriptsize\color{gray}\text{drop the constants}} \\
+    &= p^{(\alpha+\textcolor{oiB}{x})-1}(1-p)^{(\beta+\textcolor{oiB}{n-x})-1} && {\scriptsize\color{gray}\text{add the exponents}}
     \end{align*}
     \pause
 
-    \medskip
     This is an unnormalized $Beta(\alpha+x,\;\beta+n-x)$ distribution!
     \[
-    \boxed{p \mid X=x \;\sim\; Beta(\alpha+x,\;\beta+n-x)}
+    \boxed{p \mid X=x \;\sim\; Beta(\alpha+\textcolor{oiB}{x},\;\beta+\textcolor{oiB}{n-x})}
     \]
 \end{frame}
 
 \begin{frame}
     \frametitle{The Beta-Binomial Update Rule}
+    \setlength{\abovedisplayskip}{3pt}\setlength{\belowdisplayskip}{3pt}
+    \vspace{-0.8em}
     \[
-    Beta(\alpha,\beta) \;\xrightarrow{\;x\text{ successes in }n\text{ trials}\;}\; Beta(\alpha+x,\;\beta+n-x)
+    Beta(\alpha,\beta) \;\xrightarrow{\;x\text{ successes in }n\text{ trials}\;}\; Beta(\alpha+\textcolor{oiB}{x},\;\beta+\textcolor{oiB}{n-x})
     \]
     \pause
 
-    \medskip
-    \textbf{Intuition:} start with $\alpha$ ``prior successes'' and $\beta$ ``prior failures''; observe $x$ actual successes and $n-x$ actual failures; end with $\alpha+x$ total successes and $\beta+n-x$ total failures.
+    \textbf{Intuition:} it's bookkeeping. Add what we saw to what we ``had.''
+    \vspace{-0.6em}
+    \begin{center}
+    \small
+    \renewcommand{\arraystretch}{1.0}
+    \begin{tabular}{l c c}
+    \toprule
+    & Successes & Failures \\
+    \midrule
+    Prior & $\alpha$ & $\beta$ \\
+    Data & \textcolor{oiB}{$x$} & \textcolor{oiB}{$n-x$} \\
+    \midrule
+    Posterior & $\alpha+\textcolor{oiB}{x}$ & $\beta+\textcolor{oiB}{n-x}$ \\
+    \bottomrule
+    \end{tabular}
+    \end{center}
+    \vspace{-0.6em}
     \pause
 
-    \medskip
-    \textbf{Posterior mean} is a weighted average of the prior mean and the MLE (recall Lecture 32: $\hat{p}=x/n$ is the MLE):
+    \textbf{Posterior mean:} a weighted average of prior mean and MLE.
     \[
     E(p\mid x) = \frac{\alpha+x}{\alpha+\beta+n} = \underbrace{\frac{\alpha+\beta}{\alpha+\beta+n}}_{\text{weight on prior}} \cdot \underbrace{\frac{\alpha}{\alpha+\beta}}_{\text{prior mean}} + \underbrace{\frac{n}{\alpha+\beta+n}}_{\text{weight on data}} \cdot \underbrace{\frac{x}{n}}_{\text{MLE}}
     \]
 \end{frame}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\section{Edfinity Quiz: The Beta-Binomial Update}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\begin{frame} % question shown in the handout; \solnMult marks the answer in lecture mode only
+\frametitle{The Beta-Binomial update}
+
+\pq{The coffee-survey picture from Lecture 31 was a Beta-Binomial update in disguise. Our prior for $p$ (the proportion of BU students who drink coffee daily) was $Beta(10,10)$. We then surveyed $n=20$ students, and $x=7$ drink coffee daily. What is the posterior?}
+
+\begin{enumerate}[(a)]
+\item $Beta(7,13)$
+\solnMult{$Beta(17,23)$}
+\item $Beta(17,30)$
+\item $Beta(17,10)$
+\end{enumerate}
+
+\end{frame}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+% \begin{frame}
+% \frametitle{Solution: The Beta-Binomial update}
+%
+% \textbf{(b)} --- add the successes to $\alpha$ and the failures to $\beta$: $Beta(10+7,\;10+13) = Beta(17,23)$.
+% \pause
+%
+% \medskip
+% Why the others fail:
+% \begin{itemize}
+% \item \textbf{(a)} Counts only the data (7 successes, 13 failures) and throws the prior away.
+% \pause
+% \item \textbf{(c)} Adds all $n=20$ students to $\beta$ instead of the $n-x=13$ failures.
+% \pause
+% \item \textbf{(d)} Updates $\alpha$ but forgets to update $\beta$.
+% \end{itemize}
+% \pause
+%
+% \medskip
+% \Note{The posterior mean is $17/40 \approx 0.43$ --- between the prior mean (0.50) and the data (0.35), exactly where the posterior curve sat in the Lecture 31 picture.}
+%
+% \end{frame}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 \begin{frame}
     \frametitle{Think/Pair/Share: Updating a Beta Prior}
     Pick up the worksheet and find a partner.
     \medskip
     \begin{itemize}
-        \item \textbf{Step 1 (Think, 5 min):} apply the Beta-Binomial update rule yourself to find a posterior, then see how a different prior changes the answer.
+        \item \textbf{Step 1 (Think, 4 min):} apply the Beta-Binomial update rule yourself to find a posterior, then see how a different prior changes the answer.
         \item \textbf{Step 2 (Pair, 4 min):} compare answers with your partner and work through the discussion questions.
     \end{itemize}
     \medskip
     We'll share out a few answers as a class before moving on.
 \end{frame}
 
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\begin{frame}<handout:0> % worksheet answers hidden in the handout
+    \frametitle{Worksheet Debrief: Two Priors, One Shooter}
+    She makes 8 of 10: \textcolor{oiB}{8} makes, \textcolor{oiB}{2} misses. The MLE is $\hat{p} = 0.80$.
+
+    % the bookkeeping table from the update rule, now with numbers: add down each column
+    \smallskip
+    \begin{columns}[t,onlytextwidth]
+    \begin{column}{0.49\textwidth}
+    \centering
+    \small
+    \textbf{Informative:} $Beta(6,4)$, mean 0.60
+
+    \smallskip
+    \renewcommand{\arraystretch}{1.0}
+    \begin{tabular}{l c c}
+    \toprule
+    & Makes & Misses \\
+    \midrule
+    Prior & 6 & 4 \\
+    Data & \textcolor{oiB}{8} & \textcolor{oiB}{2} \\
+    \midrule
+    Posterior & \uncover<2->{14} & \uncover<2->{6} \\
+    \bottomrule
+    \end{tabular}
+
+    \smallskip
+    \uncover<2->{$Beta(14,6)$, mean $14/20 = \hl{0.70}$}
+    \end{column}
+    \begin{column}{0.49\textwidth}
+    \centering
+    \small
+    \textbf{Uniform:} $Beta(1,1)$, mean 0.50
+
+    \smallskip
+    \renewcommand{\arraystretch}{1.0}
+    \begin{tabular}{l c c}
+    \toprule
+    & Makes & Misses \\
+    \midrule
+    Prior & 1 & 1 \\
+    Data & \textcolor{oiB}{8} & \textcolor{oiB}{2} \\
+    \midrule
+    Posterior & \uncover<3->{9} & \uncover<3->{3} \\
+    \bottomrule
+    \end{tabular}
+
+    \smallskip
+    \uncover<3->{$Beta(9,3)$, mean $9/12 = \hl{0.75}$}
+    \end{column}
+    \end{columns}
+
+    \smallskip
+
+    \begin{itemize}
+        \item<2-> Each posterior mean is \hl{between} the prior mean and MLE.
+        \item<3-> $Beta(6,4)$ is \hl{stronger} (10 prior shots vs.\ 2): it moves less.
+        \item<4-> With $n=100$, $x=80$: posterior means $86/110 \approx 0.78$ and $81/102 \approx 0.79$. The choice of prior hardly matters now.
+    \end{itemize}
+\end{frame}
+
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 \begin{frame}
     \frametitle{Example: Back to the Drug Trial}
-    \textbf{Prior:} low response rate expected, encoded as $Beta(1,5)$: mean $=1/6\approx 0.17$.
+    \textbf{Prior:} we expect a low response rate. $Beta(1,5)$ is like having seen 1 responder in 6 patients: mean $=1/6\approx 0.17$.
     \pause
 
-    \medskip
-    \textbf{Data:} $n=6$, $x=2$; MLE $\hat{p}=2/6\approx 0.33$ (Lecture 32).
+    \smallskip
+    \textbf{Data:} \textcolor{oiB}{2} of the 6 patients respond, \textcolor{oiB}{4} don't; MLE $\hat{p}=2/6\approx 0.33$.
     \pause
 
-    \medskip
-    \textbf{Posterior:}
-    \[
-    p\mid x=2 \;\sim\; Beta(1+2,\;5+4) = Beta(3,9)
-    \]
+    \smallskip
+    \textbf{Posterior:} \quad $p\mid x=2 \;\sim\; Beta(1+\textcolor{oiB}{2},\;5+\textcolor{oiB}{4}) = Beta(3,9)$
     \pause
-    \begin{itemize}
-        \item Prior mean: $1/6\approx 0.167$
-        \item MLE: $2/6\approx 0.333$
-        \item \hl{Posterior mean:} $3/12 = 0.250$ --- between the two, closer to the prior since $n=6$ is small relative to $\alpha+\beta=6$
-    \end{itemize}
+
+    \centering
+    \begin{tikzpicture}[x=30cm,y=1cm]
+        \path[use as bounding box] (0.085,-0.7) rectangle (0.435,1.3);
+        \draw[thick,-{Stealth}] (0.09,0) -- (0.43,0) node[below,font=\scriptsize] {$p$};
+        \foreach \t in {0.1,0.2,0.3,0.4}
+            \draw (\t,-0.08) -- (\t,0.08) node[pos=0,below=1pt,font=\scriptsize] {\t};
+        \fill[gray] (0.1667,0) circle (4pt);
+        \node[font=\scriptsize,align=center,anchor=south] at (0.1667,0.2) {prior mean\\$1/6 \approx 0.167$};
+        \fill[oiB] (0.3333,0) circle (4pt);
+        \node[font=\scriptsize,align=center,anchor=south] at (0.3333,0.2) {MLE\\$2/6 \approx 0.333$};
+        \onslide<5->{
+            \fill[rubineRed] (0.25,0) circle (5pt);
+            \node[font=\scriptsize,align=center,anchor=south,text=rubineRed] at (0.25,0.2) {\textbf{posterior mean}\\$3/12 = 0.25$};
+            \draw[gray,very thick,-{Stealth}] (0.175,0) -- (0.24,0);
+            \draw[oiB,very thick,-{Stealth}] (0.325,0) -- (0.26,0);
+        }
+    \end{tikzpicture}
+
+    \raggedright
+    \onslide<5->{The posterior mean lands \hl{exactly halfway}: the prior counts for $\alpha+\beta=6$ ``patients'' and the data for $n=6$, so each gets weight $1/2$.}
 \end{frame}
 
 \begin{frame}[fragile]
@@ -425,17 +640,42 @@ In words:
     \frametitle{Balancing Prior and Data}
     \dq{What happens as we collect more data?}
     \pause
+    \begin{columns}[c]
+    \begin{column}{0.5\textwidth}
+    \small
     \begin{itemize}
-        \item \textbf{Little data} ($n$ small relative to $\alpha+\beta$): posterior dominated by the \hl{prior}.
+        \item \textbf{Little data} ($n$ small relative to $\alpha+\beta$): the \hl{prior} dominates.
         \pause
-        \item \textbf{Lots of data} ($n$ large relative to $\alpha+\beta$): posterior dominated by the \hl{data}.
+        \item \textbf{Lots of data} ($n$ large relative to $\alpha+\beta$): the \hl{data} dominate.
         \pause
-        \item A \hl{weak prior} (small $\alpha+\beta$) lets the data speak quickly; a \hl{strong prior} (large $\alpha+\beta$) requires more data to override.
+        \item A \hl{weak prior} (small $\alpha+\beta$) lets the data speak quickly; a \hl{strong prior} needs more data to override.
     \end{itemize}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+    \centering
+    \begin{tikzpicture}
+    \begin{axis}[width=5.6cm,height=4.4cm,title={\scriptsize five priors, same rate $x/n = 1/3$},title style={yshift=-4pt},xmode=log,xmin=6,xmax=6000,ymin=0,ymax=0.75,
+        axis lines=left,xtick={6,60,600,6000},xticklabels={6,60,600,6000},
+        ytick={0,0.2,0.4,0.6},xlabel={\scriptsize number of patients $n$},
+        ylabel={\scriptsize posterior mean},ticklabel style={font=\scriptsize},
+        domain=6:6000,samples=60,clip=false]
+        \addplot[gray,dashed,thick] {1/3};
+        \node[font=\scriptsize,anchor=south east,text=gray] at (axis cs:6000,0.34) {MLE $= 1/3$};
+        % posterior mean (alpha + n/3)/(alpha + beta + n) for the five oncologists
+        \addplot[oiB,very thick] {(1 + x/3)/(21 + x)};
+        \addplot[oiB!60,very thick] {(1 + x/3)/(6 + x)};
+        \addplot[black,very thick] {(1 + x/3)/(2 + x)};
+        \addplot[rubineRed!60,very thick] {(4 + x/3)/(6 + x)};
+        \addplot[rubineRed,very thick] {(10 + x/3)/(12 + x)};
+        \node[font=\tiny,anchor=east] at (axis cs:5.6,0.111) {Alvarez};
+        \node[font=\tiny,anchor=east] at (axis cs:5.6,0.667) {Eriksen};
+    \end{axis}
+    \end{tikzpicture}
+    \end{column}
+    \end{columns}
     \pause
 
-    \medskip
-    As $n\to\infty$, the posterior mean $\to x/n$ (the MLE) --- Bayesians and Frequentists agree when there's enough data, just as we saw in Lecture 31.
+    As $n\to\infty$, the posterior mean $\to x/n$ (the MLE): Bayesians and Frequentists agree when there's enough data --- the ``data swamps the prior'' picture from Lecture 31, now with a formula.
 \end{frame}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -445,13 +685,19 @@ In words:
 \begin{frame}
     \frametitle{Sequential Updating in the Beta-Binomial}
     Recall from Lecture 33: \textbf{yesterday's posterior is today's prior.} For the Beta-Binomial, starting from $Beta(\alpha,\beta)$ and observing $(n_1,x_1)$ then $(n_2,x_2)$:
+    {\small
     \[
     Beta(\alpha,\beta) \to Beta(\alpha+x_1,\,\beta+n_1-x_1) \to Beta(\alpha+x_1+x_2,\,\beta+n_1+n_2-x_1-x_2)
+    \]}
+    \pause
+
+    \textbf{Drug trial:} suppose the six patients arrive in two groups of three, with one responder in each group.
+    \[
+    Beta(1,5) \;\xrightarrow{\;1\text{ of }3\text{ respond}\;}\; Beta(2,7) \;\xrightarrow{\;1\text{ of }3\text{ respond}\;}\; Beta(3,9)
     \]
     \pause
 
-    \medskip
-    Same answer as updating on the combined data $(n_1+n_2,\,x_1+x_2)$ in one shot --- and, as with the discrete case, the order the data arrives in doesn't matter, since only the totals $\sum x_i$ and $\sum(n_i-x_i)$ enter the posterior.
+    The same $Beta(3,9)$ as updating on all six patients at once. And the order doesn't matter: only the \hl{total} successes and \hl{total} failures enter the posterior.
 \end{frame}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -467,17 +713,21 @@ In words:
     \pause
 
     \medskip
-    \textbf{Interpretation:} given the observed data, there's a 95\% probability $p$ falls in $[a,b]$ --- a direct probability statement, unlike a Frequentist confidence interval's ``long-run coverage'' guarantee (recall Lecture 32).
+    \textbf{Interpretation:} given the observed data, there's a 95\% probability $p$ falls in $[a,b]$ --- a direct probability statement, unlike a Frequentist confidence interval's ``long-run coverage'' guarantee (recall Lecture 31).
 \end{frame}
 
 \begin{frame}[fragile]
     \frametitle{Visualizing a Credible Interval}
     For the drug trial posterior, $p\mid x \sim Beta(3,9)$:
     \begin{center}
-        \includegraphics[width=0.68\textwidth]{credible_interval.pdf}
+        \includegraphics[width=0.56\textwidth]{credible_interval.pdf}
     \end{center}
+    \vspace{-0.5em}
+    Given the data, there's a 95\% probability that the response rate $p$ is between \hl{0.06 and 0.52}.
     \pause
-    An \hl{equal-tailed} interval leaves 2.5\% of the posterior probability in each tail --- so $a$ and $b$ are just the 2.5th and 97.5th percentiles of the posterior.
+
+    \smallskip
+    This \hl{equal-tailed} interval leaves 2.5\% of the probability in each tail: $a$ and $b$ are the 2.5th and 97.5th percentiles.
 \end{frame}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -486,17 +736,37 @@ In words:
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-\begin{frame}
-    \pq{Recall the drug trial posterior, $p\mid x \sim Beta(3,9)$. Which line of R code correctly computes the 95\% equal-tailed credible interval?}
+\begin{frame} % question shown in the handout; \solnMult marks the answer in lecture mode only
+\frametitle{Computing a credible interval in R}
 
-    \small
-    \begin{enumerate}[(a)]
-        \solnMult{\texttt{qbeta(c(0.025, 0.975), 3, 9)}}
-        \item \texttt{qbeta(c(0.05, 0.95), 3, 9)}
-        \item \texttt{dbeta(c(0.025, 0.975), 3, 9)}
-        \item \texttt{dbeta(c(0.05, 0.95), 3, 9)}
-    \end{enumerate}
+\pq{Recall the drug trial posterior, $p\mid x \sim Beta(3,9)$. Which line of R code correctly computes the 95\% equal-tailed credible interval?}
+
+\begin{enumerate}[(a)]
+\solnMult{\texttt{qbeta(c(0.025, 0.975), 3, 9)}}
+\item \texttt{qbeta(c(0.05, 0.95), 3, 9)}
+\item \texttt{dbeta(c(0.025, 0.975), 3, 9)}
+\item \texttt{dbeta(c(0.05, 0.95), 3, 9)}
+\end{enumerate}
+
 \end{frame}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+% \begin{frame}
+% \frametitle{Solution: Computing a credible interval in R}
+%
+% \textbf{(a)} --- \texttt{qbeta()} returns \emph{quantiles}; an equal-tailed 95\% interval runs from the 2.5th to the 97.5th percentile of the posterior. In R this gives $(0.06,\ 0.52)$.
+% \pause
+%
+% \medskip
+% Why the others fail:
+% \begin{itemize}
+% \item \textbf{(b)} The 5th and 95th percentiles leave 5\% in \emph{each} tail --- that's a 90\% interval.
+% \pause
+% \item \textbf{(c)} and \textbf{(d)} \texttt{dbeta()} returns the \emph{height} of the density at $p = 0.025$, $0.975$, \ldots --- not a value of $p$ at all.
+% \end{itemize}
+%
+% \end{frame}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
@@ -513,7 +783,7 @@ In words:
         \pause
         \item Sequential updating and order invariance carry over from the discrete case.
         \pause
-        \item Next time: putting the Frequentist and Bayesian machinery side by side on the same data.
+        \item \textbf{Next time:} putting the Frequentist and Bayesian machinery side by side on the same data.
     \end{itemize}
 \end{frame}
 

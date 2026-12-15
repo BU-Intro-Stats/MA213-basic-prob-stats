@@ -22,7 +22,13 @@
 \def\chp8@path{../../../Chp 8}
 \input{../../lec_style.tex}
 \usepackage{booktabs}
+\usepackage{array}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.16}
 \graphicspath{{figures/}}
+
+% Beta(a,b) density with log normalizing constant lnC (for pgfplots)
+\newcommand{\betapdf}[3]{exp((#1-1)*ln(x)+(#2-1)*ln(1-x)+#3)}
 
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -69,6 +75,188 @@ Some images may be included under fair use guidelines (educational purposes).}}
 % Sections
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
+\begin{frame}
+    \frametitle{Frequentist vs.\ Bayesian: When to Use Each}
+    \begin{itemize}
+        \item \textbf{Frequentist} methods are attractive when we want conclusions that don't depend on subjective prior beliefs, and when we care about long-run performance of a procedure (e.g.\ regulatory settings, like FDA drug trials).
+        \pause
+        \item \textbf{Bayesian} methods are worth the extra effort when:
+        \begin{itemize}
+            \item data are \hl{scarce} but we know something beforehand (e.g.\ a drug trial with only 6 patients);
+            \item evidence \hl{arrives over time} and we must act as it does (e.g.\ updating a diagnosis after each test);
+            \item we need the probability of a \hl{hypothesis}, not the probability of the \hl{data}.
+        \end{itemize}
+        \pause
+        \item With \hl{enough data}, the two approaches tend to \hl{agree} --- the data overwhelms the prior, and both give similar point estimates and intervals.
+    \end{itemize}
+\end{frame}
+
+\begin{frame}
+    \frametitle{More Data: The Data Swamps the Prior}
+    {\small Same prior (centered at 0.50), two survey sizes.}
+
+    \centering
+    \pgfplotsset{coffeepanel/.style={width=6.0cm,height=4.4cm,xmin=0,xmax=1,ymin=0,axis lines=left,
+        xlabel={\small $p$},ytick=\empty,xtick={0,0.2,0.4,0.6,0.8,1},
+        ticklabel style={font=\scriptsize},title style={font=\small},
+        legend style={font=\scriptsize,draw=none,fill=none,at={(1.02,0.98)},anchor=north east},
+        legend cell align=left,samples=200}}
+    % Left: small survey (7 of 20) -- the prior still pulls the posterior
+    \begin{tikzpicture}
+    \begin{axis}[coffeepanel,ymax=7.8,ylabel={\small plausibility},
+        title={$n = 20$: 7 of 20 ($\hat{p} = 0.35$)}]
+        \addplot[gray,very thick,dashed,domain=0.002:0.998] {\betapdf{10}{10}{13.7362}};
+        \addlegendentry{prior}
+        \addplot[oiB,very thick,domain=0.002:0.998] {\betapdf{8}{14}{14.3028}};
+        \addlegendentry{likelihood}
+        \addplot[rubineRed,ultra thick,domain=0.002:0.998] {\betapdf{17}{23}{27.4887}};
+        \addlegendentry{posterior}
+    \end{axis}
+    \end{tikzpicture}%
+    \hspace{0.2cm}%
+    % Right: large survey (188 of 400) -- posterior sits on the likelihood
+    \begin{tikzpicture}
+    \begin{axis}[coffeepanel,ymax=20,
+        title={$n = 400$: 188 of 400 ($\hat{p} = 0.47$)}]
+        \addplot[gray,very thick,dashed,domain=0.002:0.998] {\betapdf{10}{10}{13.7362}};
+        \addplot[oiB,very thick,domain=0.3:0.65] {\betapdf{189}{213}{279.3121}};
+        \only<2->{\addplot[rubineRed,ultra thick,domain=0.3:0.65] {\betapdf{198}{222}{291.8415}};}
+    \end{axis}
+    \end{tikzpicture}
+
+    \onslide<2->{\small $n = 20$: the posterior lands \hl{between} the prior and the data. $n = 400$: posterior $\approx$ likelihood. With enough data, a reasonable prior barely matters, so Bayesian and Frequentist answers \hl{agree}.}
+\end{frame}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\mode<beamer>{\section{Edfinity Quiz: Confidence vs.\ Credible Intervals}} % section page hidden in the handout
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\begin{frame}<handout:0> % quiz hidden in the handout
+\frametitle{Confidence vs.\ credible intervals}
+
+\pq{Return to the coffee survey (400 BU students, $\hat{p}=0.47$). A Bayesian analysis using a flat (uniform) prior gives a 95\% \textbf{credible} interval of $(0.42,\ 0.52)$ --- the same numbers as the confidence interval. Which statement can be justified by the credible interval but \emph{not} by the confidence interval?}
+
+\begin{enumerate}[(a)]
+\solnMult{Given the data and the prior, there is a 95\% probability that $p$ is between 0.42 and 0.52.}
+\item If we repeated the survey many times, about 95\% of the intervals would contain $p$.
+\item The true value of $p$ is exactly 0.47.
+\item The interval would be the same no matter which prior we chose.
+\end{enumerate}
+
+\end{frame}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+% \begin{frame}
+% \frametitle{Solution: Confidence vs.\ credible intervals}
+%
+% \textbf{(a)} --- \emph{wrong} for a confidence interval (first quiz), but \emph{right} for a credible interval, because a Bayesian treats $p$ as random.
+% \pause
+%
+% \begin{itemize}
+% \item \textbf{(b)} The Frequentist long-run guarantee --- that's the confidence interval's meaning.
+% \pause
+% \item \textbf{(c)} Neither approach claims this; 0.47 is only the estimate.
+% \pause
+% \item \textbf{(d)} A credible interval always depends on the prior; with $n=400$ a reasonable prior matters little, but a strong one could shift it.
+% \end{itemize}
+% \pause
+%
+% \medskip
+% \Note{Same numbers, different meanings: with enough data the approaches agree numerically, but answer different questions.}
+%
+% \end{frame}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+% \begin{frame}
+%     \frametitle{Think/Pair/Share: Frequentist or Bayesian?}
+%     Pick up the worksheet and find a partner.
+%     \medskip
+%     \begin{itemize}
+%         \item \textbf{Step 1 (Think, 3 min):} classify each of the 6 scenarios as Frequentist or Bayesian reasoning, on your own.
+%         \item \textbf{Step 2 (Pair, 5 min):} compare answers with your partner and work through the discussion questions.
+%     \end{itemize}
+%     \medskip
+%     We'll share out a few answers as a class before moving on.
+% \end{frame}
+
+% %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+% \begin{frame}
+%     \frametitle{Worksheet Debrief: Scenarios 1--3}
+%     \footnotesize
+%     \renewcommand{\arraystretch}{1.2}
+%     \begin{tabular}{>{\raggedright\arraybackslash}p{3.6cm} >{\raggedright\arraybackslash}p{1.9cm} >{\raggedright\arraybackslash}p{4.3cm}}
+%     \toprule
+%     \textbf{Scenario} & \textbf{Reasoning} & \textbf{Why} \\
+%     \midrule
+%     1. FDA approves a drug because $p < 0.05$
+%     & \uncover<2->{\hl{Frequentist}}
+%     & \uncover<2->{$p$-value $=P(\text{data this extreme}\mid H_0)$; the 0.05 cutoff controls the long-run Type I error rate.} \\
+%     2. Doctor updates belief after each test, factoring in how rare the disease is
+%     & \uncover<3->{\hl{Bayesian}}
+%     & \uncover<3->{Prevalence is the \emph{prior}; each test result updates it into a \emph{posterior}.} \\
+%     3. Pollster's 95\% CI that ``captures the true support 95\% of the time''
+%     & \uncover<4->{\hl{Frequentist}}
+%     & \uncover<4->{The 95\% is a guarantee about the \emph{procedure} over repeated samples, not about this one interval.} \\
+%     \bottomrule
+%     \end{tabular}
+% \end{frame}
+
+% %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+% \begin{frame}
+%     \frametitle{Worksheet Debrief: Scenarios 4--6}
+%     \footnotesize
+%     \renewcommand{\arraystretch}{1.2}
+%     \begin{tabular}{>{\raggedright\arraybackslash}p{3.6cm} >{\raggedright\arraybackslash}p{1.9cm} >{\raggedright\arraybackslash}p{4.3cm}}
+%     \toprule
+%     \textbf{Scenario} & \textbf{Reasoning} & \textbf{Why} \\
+%     \midrule
+%     4. ``I'm pretty sure it's going to rain --- the sky looks like the last few times''
+%     & \uncover<2->{\hl{Bayesian}}
+%     & \uncover<2->{A personal degree of belief about a one-time event, informed by past experience.} \\
+%     5. Quality control: a good batch is wrongly rejected only 5\% of the time
+%     & \uncover<3->{\hl{Frequentist}}
+%     & \uncover<3->{The 5\% is a long-run error rate of a repeatable procedure --- exactly a Type I error rate $\alpha$.} \\
+%     6. Forecaster: ``70\% chance of rain tomorrow''
+%     & \uncover<4->{\hl{Either!}}
+%     & \uncover<4->{It depends on what the 70\% is \emph{about} --- see next slide.} \\
+%     \bottomrule
+%     \end{tabular}
+% \end{frame}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\begin{frame}
+    \frametitle{The Hard Case: ``70\% Chance of Rain''}
+    \begin{itemize}
+        \item \textbf{Frequentist reading:} among all the days with weather conditions like tomorrow's, it rained on about 70\% of them. The probability is a \hl{long-run frequency} over repeatable situations.
+        \pause
+        \item \textbf{Bayesian reading:} tomorrow happens only once. The 70\% is the forecaster's \hl{degree of belief} that it will rain, given the data and their models.
+    \end{itemize}
+    \pause
+
+    \textbf{Takeaway:} to classify a probability statement, ask
+    \begin{itemize}
+        \item Is it about how a \emph{repeatable procedure} behaves in the long run? $\Rightarrow$ Frequentist
+        \item Is it about how plausible something is \emph{given the evidence}? $\Rightarrow$ Bayesian
+    \end{itemize}
+\end{frame}
+
+% \begin{frame}
+%     \frametitle{Where We're Headed}
+%     \begin{itemize}
+%         \item \textbf{Lecture 32:} Frequentist modeling in detail --- the likelihood function and maximum likelihood estimation
+%         \item \textbf{Lectures 33--34:} Bayesian modeling in detail --- discrete models, then the Beta-Binomial model
+%         \item \textbf{Lecture 35:} A case study putting both approaches side by side on the same data
+%     \end{itemize}
+% \end{frame}
+
+
+
 \section{From Recipes to Likelihood}
 
 \begin{frame}
@@ -99,11 +287,50 @@ Some images may be included under fair use guidelines (educational purposes).}}
 \begin{frame}
     \frametitle{Which Model Fits Better?}
     Assume the daily October temperature in Boston is $Normal(\mu, \sigma=5^\circ)$, independent from day to day. Suppose we observe $x_1 = 55^\circ$, $x_2 = 57^\circ$.
-    \pause
 
     \medskip
-    \dq{Which is a better description of this data: $\mu = 55^\circ$, or $\mu = 75^\circ$?}
+    How do we decide which values of $\mu$ are consistent with this data?
 \end{frame}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\mode<beamer>{\section{Edfinity Quiz: Which Model Fits Better?}} % section page hidden in the handout
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\begin{frame}<handout:0> % quiz hidden in the handout
+\frametitle{Which model fits better?}
+
+\pq{Assume daily October temperatures in Boston are $Normal(\mu, \sigma = 5^\circ)$, independent from day to day. We observe $x_1 = 55^\circ$ and $x_2 = 57^\circ$. Which value of $\mu$ gives a better description of this data?}
+
+\begin{enumerate}[(a)]
+\solnMult{$\mu = 55^\circ$}
+\item $\mu = 75^\circ$
+\item Both describe the data equally well, since $\sigma$ is the same.
+\item We can't tell without more observations.
+\end{enumerate}
+
+\end{frame}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+% \begin{frame}
+% \frametitle{Solution: Which model fits better?}
+%
+% \textbf{(a)} --- both observations sit right next to $55^\circ$, but 3.6--4 standard deviations below $75^\circ$.
+% \pause
+%
+% \medskip
+% Why the others fail:
+% \begin{itemize}
+% \item \textbf{(b)} Under $\mu = 75^\circ$, seeing two days as cold as $55^\circ$ and $57^\circ$ would be extremely unusual.
+% \pause
+% \item \textbf{(c)} Equal $\sigma$ means both curves have the same \emph{shape}, but they sit in different places --- only one is centered near the data.
+% \pause
+% \item \textbf{(d)} More data would sharpen the comparison, but two observations are already enough to strongly prefer $55^\circ$.
+% \end{itemize}
+%
+% \end{frame}
 
 \begin{frame}
     \frametitle{Which Model Fits Better?}
@@ -131,7 +358,6 @@ Some images may be included under fair use guidelines (educational purposes).}}
     \end{columns}
     \pause
 
-    \medskip
     \textbf{The data is far more likely under $\mu = 55$.} We say the data \hl{supports} $\mu=55$ over $\mu=75$.
 \end{frame}
 
@@ -158,47 +384,47 @@ Some images may be included under fair use guidelines (educational purposes).}}
     What if we allow more candidate values of $\mu$? 
     \begin{columns}[T]
     \begin{column}{0.5\textwidth}
-        \includegraphics<1>[width=\textwidth]{likelihood_buildup_1.pdf}%
-        \includegraphics<2>[width=\textwidth]{likelihood_buildup_2.pdf}%
-        \includegraphics<3>[width=\textwidth]{likelihood_buildup_3.pdf}%
-        \includegraphics<4->[width=\textwidth]{likelihood_buildup_4.pdf}%
+        \includegraphics<1|handout:0>[width=\textwidth]{likelihood_buildup_1.pdf}%
+        \includegraphics<2|handout:0>[width=\textwidth]{likelihood_buildup_2.pdf}%
+        \includegraphics<3|handout:0>[width=\textwidth]{likelihood_buildup_3.pdf}%
+        \includegraphics<4-|handout:1>[width=\textwidth]{likelihood_buildup_4.pdf}%
     \end{column}
     \begin{column}{0.5\textwidth}
         \small
         \renewcommand{\arraystretch}{1.2}
-        \only<1>{%
+        \only<1|handout:0>{%
         \begin{tabular}{c c c c}
         \toprule
         $\mu$ & $f(55\mid\mu)$ & $f(57\mid\mu)$ & $L(\mu)$ \\
         \midrule
-        50 & 0.048 & 0.029 & 0.0014 \\
+        50 & 0.048 & 0.030 & 0.0014 \\
         \bottomrule
         \end{tabular}}%
-        \only<2>{%
+        \only<2|handout:0>{%
         \begin{tabular}{c c c c}
         \toprule
         $\mu$ & $f(55\mid\mu)$ & $f(57\mid\mu)$ & $L(\mu)$ \\
         \midrule
-        50 & 0.048 & 0.029 & 0.0014 \\
+        50 & 0.048 & 0.030 & 0.0014 \\
         55 & 0.080 & 0.074 & 0.0059 \\
         \bottomrule
         \end{tabular}}%
-        \only<3>{%
+        \only<3|handout:0>{%
         \begin{tabular}{c c c c}
         \toprule
         $\mu$ & $f(55\mid\mu)$ & $f(57\mid\mu)$ & $L(\mu)$ \\
         \midrule
-        50 & 0.048 & 0.029 & 0.0014 \\
+        50 & 0.048 & 0.030 & 0.0014 \\
         55 & 0.080 & 0.074 & 0.0059 \\
         56 & 0.078 & 0.078 & \textbf{0.0061} \\
         \bottomrule
         \end{tabular}}%
-        \only<4->{%
+        \only<4-|handout:1>{%
         \begin{tabular}{c c c c}
         \toprule
         $\mu$ & $f(55\mid\mu)$ & $f(57\mid\mu)$ & $L(\mu)$ \\
         \midrule
-        50 & 0.048 & 0.029 & 0.0014 \\
+        50 & 0.048 & 0.030 & 0.0014 \\
         55 & 0.080 & 0.074 & 0.0059 \\
         56 & 0.078 & 0.078 & \textbf{0.0061} \\
         57 & 0.074 & 0.080 & 0.0059 \\
@@ -207,13 +433,13 @@ Some images may be included under fair use guidelines (educational purposes).}}
     \end{column}
     \end{columns}
     \medskip
-    \onslide<4->{$L(\mu)$ peaks near $\mu = 56$ --- right between our two observations.}
+    \onslide<4-|handout:1>{$L(\mu)$ peaks near $\mu = 56$ --- right between our two observations.}
 \end{frame}
 
 \begin{frame}
     \frametitle{The Likelihood as a Continuous Curve}
     \begin{center}
-        \includegraphics[width=0.85\textwidth]{likelihood_curve.pdf}
+        \includegraphics[width=0.78\textwidth]{likelihood_curve.pdf}
     \end{center}
     Filling in every value of $\mu$ (not just our grid of four) traces out a smooth curve --- and confirms the peak is exactly at $\mu = 56$, the average of our two observations.
 \end{frame}
@@ -238,7 +464,7 @@ Some images may be included under fair use guidelines (educational purposes).}}
     L(p) = \binom{100}{63} p^{63} (1-p)^{37}.
     \]
     \begin{center}
-        \includegraphics[width=0.46\textwidth]{likelihood_binomial_voters.pdf}
+        \includegraphics[width=0.43\textwidth]{likelihood_binomial_voters.pdf}
     \end{center}
     \pause
     The likelihood peaks right at $\hat{p} = 63/100 = 0.63$. \\
@@ -246,6 +472,46 @@ Some images may be included under fair use guidelines (educational purposes).}}
 \end{frame}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\mode<beamer>{\section{Edfinity Quiz: Interpreting the MLE}} % section page hidden in the handout
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\begin{frame}<handout:0> % quiz hidden in the handout
+\frametitle{Interpreting the MLE}
+
+\pq{In a survey, 63 of 100 voters support a bill, so the MLE is $\hat{p} = 0.63$. Which statement is correct?}
+
+\begin{enumerate}[(a)]
+\item There is a 63\% chance that the true $p$ equals 0.63.
+\item $p = 0.63$ is the most likely value of the true support rate.
+\solnMult{Of all possible values of $p$, $p = 0.63$ makes the observed result (63 of 100) most likely.}
+\item If we repeat the survey, exactly 63 of 100 will support the bill.
+\end{enumerate}
+
+\end{frame}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+% \begin{frame}
+% \frametitle{Solution: Interpreting the MLE}
+%
+% \textbf{(c)} --- the likelihood is a statement about the \emph{data} under each candidate $p$, not about $p$ itself.
+% \pause
+%
+% \medskip
+% Why the others fail:
+% \begin{itemize}
+% \item \textbf{(a)} Treats $p$ as random. To a Frequentist, $p$ is a fixed constant --- there is no ``chance'' that it equals 0.63.
+% \pause
+% \item \textbf{(b)} The tempting one! ``Most likely value of $p$'' is a statement about $p$, which needs a prior. That's the Bayesian question (next time).
+% \pause
+% \item \textbf{(d)} $\hat{p}$ is a statistic: a new sample gives a new $\hat{p}$, which varies around the true $p$.
+% \end{itemize}
+%
+% \end{frame}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 \begin{frame}
     \frametitle{Think/Pair/Share: Finding the MLE by Grid Search}
@@ -259,6 +525,70 @@ Some images may be included under fair use guidelines (educational purposes).}}
     We'll share out a few answers as a class before moving on.
 \end{frame}
 
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\begin{frame}
+    \frametitle{Worksheet Debrief: The Likelihood Grid}
+    A free-throw shooter makes her first basket on attempt $X = 4$, so $L(p) = (1-p)^3\,p$.
+
+    \medskip
+    \begin{columns}[T]
+    \begin{column}{0.45\textwidth}
+        \centering
+        \small
+        \renewcommand{\arraystretch}{1.2}
+        \begin{tabular}{c c c}
+        \toprule
+        $p$ & $(1-p)^3$ & $L(p) = (1-p)^3 p$ \\
+        \midrule
+        0.10 & \uncover<2->{0.729} & \uncover<2->{0.0729} \\
+        0.20 & \uncover<2->{0.512} & \uncover<2->{0.1024} \\
+        0.25 & \uncover<2->{0.422} & \uncover<2->{\only<3->{\hl}{0.1055}} \\
+        0.30 & \uncover<2->{0.343} & \uncover<2->{0.1029} \\
+        0.40 & \uncover<2->{0.216} & \uncover<2->{0.0864} \\
+        0.50 & \uncover<2->{0.125} & \uncover<2->{0.0625} \\
+        \bottomrule
+        \end{tabular}
+    \end{column}
+    \begin{column}{0.5\textwidth}
+        \small
+        \uncover<3->{\textbf{(b)} $L(p)$ is largest at \hl{$p = 0.25$}.}
+
+        \medskip
+        \uncover<4->{\textbf{(c)} $0.25 = \dfrac{1}{4} = \dfrac{1}{X}$, so
+        \[ \hat{p} = \frac{1}{X}. \]}
+    \end{column}
+    \end{columns}
+\end{frame}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\begin{frame}
+    \frametitle{Worksheet Debrief: Discussion Questions}
+    \begin{itemize}
+        \item \textbf{Why does a larger $X$ give a smaller $\hat{p}$?} \\
+        \uncover<2->{Needing many attempts before the first basket is evidence that each attempt rarely succeeds --- so the $p$ that best explains the data is small.}
+        \medskip
+        \item \textbf{Bonus: first basket on attempt $X = 6$.} \\
+        \uncover<3->{The formula predicts $\hat{p} = 1/6 \approx 0.167$. Now $L(p) = (1-p)^5\,p$:}
+    \end{itemize}
+
+    \uncover<3->{
+    \begin{center}
+    \small
+    \renewcommand{\arraystretch}{1.2}
+    \begin{tabular}{c c c c}
+    \toprule
+    $p$ & 0.15 & $1/6$ & 0.20 \\
+    \midrule
+    $L(p)$ & 0.0666 & \hl{0.0670} & 0.0655 \\
+    \bottomrule
+    \end{tabular}
+    \end{center}}
+
+    \uncover<4->{$L(1/6)$ beats its neighbors on both sides, consistent with $\hat{p} = 1/X$.}
+\end{frame}
+
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 \begin{frame}
@@ -267,9 +597,9 @@ Some images may be included under fair use guidelines (educational purposes).}}
     \smallskip
     \footnotesize
     \begin{itemize}
-        \item Binomial proportion: $\hat{p} = \dfrac{x}{n}$
+        \item Binomial proportion: $\hat{p} = \dfrac{X}{n}$
         \pause
-        \item Geometric proportion: $\hat{p} = \dfrac{1}{X}$
+        \item Geometric success probability: $\hat{p} = \dfrac{1}{X}$
         \pause
         \item Normal mean: $\hat{\mu} = \bar{X} = \dfrac{1}{n}\displaystyle\sum_{i=1}^n X_i$
         \pause
@@ -295,7 +625,7 @@ Some images may be included under fair use guidelines (educational purposes).}}
     \pause
 
     \medskip
-    \textbf{These are different!} The MLE for $\sigma^2$ divides by $n$, not $n-1$. As we'll see next, that's because the MLE for variance is \hl{biased} --- and the $n-1$ formula is a correction for that bias.
+    \textbf{These are different!} The MLE for $\sigma^2$ divides by $n$, not $n-1$. As we'll see next, the MLE for variance is \hl{biased} --- and the $n-1$ formula is a correction for that bias.
 \end{frame}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -310,6 +640,63 @@ Some images may be included under fair use guidelines (educational purposes).}}
     \medskip
     Maximum likelihood tells us how to \emph{construct} an estimator. The sampling distribution tells us how to \emph{judge} it.
 \end{frame}
+
+\begin{frame}
+    \frametitle{Likelihood vs.\ Sampling Distribution}
+    Both are built from the same pmf/pdf $f(x \mid \theta)$, but they hold \emph{different things fixed}:
+
+    \renewcommand{\arraystretch}{1.2}
+    \begin{center}
+    \footnotesize
+    \begin{tabular}{>{\raggedright\arraybackslash}p{0.22\textwidth} >{\raggedright\arraybackslash}p{0.33\textwidth} >{\raggedright\arraybackslash}p{0.33\textwidth}}
+    \toprule
+     & \textbf{Likelihood} $L(\theta)$ & \textbf{Sampling distribution} of $\hat\theta$ \\
+    \midrule
+    Held fixed & the observed data & the true parameter $\theta$ \pause \\
+    Allowed to vary & the parameter $\theta$ & the data (repeated samples) \pause \\
+    Used to & \hl{construct} an estimator (MLE) & \hl{evaluate} an estimator (bias, SE) \pause \\
+    A probability distribution? & No --- need not sum/integrate to 1 over $\theta$ & Yes --- over values of $\hat\theta$ \\
+    \bottomrule
+    \end{tabular}
+    \end{center}
+\end{frame}
+
+% %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+% \mode<beamer>{\section{Edfinity Quiz: Likelihood or Sampling Distribution?}} % section page hidden in the handout
+
+% %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+% \begin{frame}<handout:0> % quiz hidden in the handout
+% \frametitle{Likelihood or sampling distribution?}
+
+% \pq{For each description, decide whether it refers to the \textbf{likelihood} or the \textbf{sampling distribution}.}
+
+% \begin{enumerate}[(1)]
+% \item We survey 100 voters once, then plot $\binom{100}{63}p^{63}(1-p)^{37}$ for every $p$ between 0 and 1.
+% \item We imagine repeating the survey of 100 voters many times (with true $p = 0.6$) and make a histogram of the resulting $\hat{p}$ values.
+% \item It is used to check whether an estimator is unbiased.
+% \item It treats the data as fixed and the parameter as unknown.
+% \end{enumerate}
+
+% \end{frame}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+% \begin{frame}
+% \frametitle{Solution: Likelihood or sampling distribution?}
+%
+% \begin{itemize}
+% \item \textbf{(1) Likelihood} --- one observed data set (63 of 100), plotted as a function of $p$.
+% \pause
+% \item \textbf{(2) Sampling distribution} --- $p$ is fixed at 0.6; the \emph{data} vary across hypothetical repeated surveys.
+% \pause
+% \item \textbf{(3) Sampling distribution} --- unbiased means $E[\hat\theta] = \theta$, an average over repeated samples.
+% \pause
+% \item \textbf{(4) Likelihood} --- data fixed, parameter varying is exactly how we read $L(\theta)$.
+% \end{itemize}
+%
+% \end{frame}
 
 \begin{frame}
     \frametitle{Unbiasedness}
@@ -333,7 +720,7 @@ Some images may be included under fair use guidelines (educational purposes).}}
     \begin{center}
         \includegraphics[width=0.68\textwidth]{likelihood_sigma_bias.pdf}
     \end{center}
-    For four observations $x = (55, 57, 50, 62)$, the likelihood of $\sigma$ peaks at $\hat\sigma_{MLE}\approx 4.3$ --- but the unbiased $s\approx 5.0$ sits off to the side of that peak. \hl{The most likely value and the unbiased value aren't the same thing.}
+    For four observations $x = (55, 57, 50, 62)$, the likelihood of $\sigma$ peaks at $\hat\sigma_{MLE}\approx 4.3$ --- but the bias-corrected $s\approx 5.0$ sits off to the side of that peak. \hl{The value that maximizes the likelihood and the bias-corrected value aren't the same thing.}
 \end{frame}
 
 \begin{frame}
@@ -375,7 +762,7 @@ Some images may be included under fair use guidelines (educational purposes).}}
     \pause
 
     \medskip
-    \dq{Which one should we prefer?}
+    To compare them, we simulate 10{,}000 samples and look at the sampling distribution of each.
 \end{frame}
 
 \begin{frame}
@@ -383,9 +770,13 @@ Some images may be included under fair use guidelines (educational purposes).}}
     \begin{center}
         \includegraphics[width=0.8\textwidth]{mean_vs_median.pdf}
     \end{center}
+    Both sampling distributions are centered at $\mu = 0.5$ (unbiased), but the sample mean has a noticeably \hl{smaller standard error}.
     \pause
-    \soln{Simulating the sampling distribution of each shows the sample mean has a noticeably smaller standard error than the sample median --- so $\bar{X}$ is preferred. In fact, $\bar{X}$ is both the MLE \emph{and} the MVUE here.}
+
+    \soln{So, between these two unbiased estimators, $\bar{X}$ is preferred. (For a \emph{Normal} population, $\bar{X}$ is both the MLE \emph{and} the MVUE for $\mu$.)}
 \end{frame}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 \begin{frame}
     \frametitle{Recap: What Makes a Good Frequentist Estimator?}
@@ -407,7 +798,7 @@ Some images may be included under fair use guidelines (educational purposes).}}
     \pause
 
     \medskip
-    Next time: the Bayesian alternative, where we \emph{can} make direct probability statements about $\theta$ --- at the cost of needing a prior.
+    Next lecture: the Bayesian alternative, where we \emph{can} make direct probability statements about $\theta$ --- at the cost of needing a prior.
 \end{frame}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
