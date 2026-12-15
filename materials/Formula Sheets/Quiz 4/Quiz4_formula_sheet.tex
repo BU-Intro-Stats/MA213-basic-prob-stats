@@ -15,7 +15,7 @@
 
 \setlength{\parindent}{0pt}
 % \setlength{\parskip}{0pt}
-\def\chpiv@path{../../../Chp 4}
+\def\chpiv@path{../../../MA213-basic-prob-stats-clone/Chp 4}
 
 \begin{document}
 
@@ -27,21 +27,225 @@
 
 \input{../fsheet_pg1}
 
-\input{../rfunctions_full.tex}
+% R Functions Table (with t, chi-square, F) and pnorm / t pictures side by side
+\begin{center}
+\begin{minipage}[t]{0.44\textwidth}
+\vspace{0pt} % Align tops
+\begingroup
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.3}
+\scriptsize
+\begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{0.26\linewidth}|>{\raggedright\arraybackslash}X|}
+\hline
+\textbf{Distribution} & \textbf{R Functions} \\
+\hline
+Normal & \texttt{rnorm}, \texttt{dnorm}, \texttt{pnorm}, \texttt{qnorm} \\
+\hline
+Geometric & \texttt{rgeom}, \texttt{dgeom}, \texttt{pgeom}, \texttt{qgeom} \\
+\hline
+Binomial & \texttt{rbinom}, \texttt{dbinom}, \texttt{pbinom}, \texttt{qbinom} \\
+\hline
+Poisson & \texttt{rpois}, \texttt{dpois}, \texttt{ppois}, \texttt{qpois} \\
+\hline
+$t$ & \texttt{rt}, \texttt{dt}, \texttt{pt}, \texttt{qt} \quad (need \texttt{df}) \\
+\hline
+$\chi^2$ & \texttt{rchisq}, \texttt{dchisq}, \texttt{pchisq}, \texttt{qchisq} \quad (need \texttt{df}) \\
+\hline
+$F$ & \texttt{rf}, \texttt{df}, \texttt{pf}, \texttt{qf} \quad (need \texttt{df1}, \texttt{df2}) \\
+\hline
+\end{tabularx}
+
+\vspace{0.4em}
+\textbf{r} -- generate random number; \textbf{d} -- PDF or PMF; \textbf{p} -- CDF;\\ \textbf{q} -- inverse CDF.
+\texttt{p} functions give the area to the \emph{left}; add \texttt{lower.tail = FALSE} for the area to the right.
+\endgroup
+\end{minipage}%
+\hfill
+\begin{minipage}[t]{0.53\textwidth}
+\vspace{0pt} % Align tops
+\centering
+\includegraphics[width=0.48\linewidth]{../figures/pnorm_picture}\hfill
+\includegraphics[width=0.48\linewidth]{../figures/tdist_picture}
+\end{minipage}
+\end{center}
 
 \clearpage
 
 \begin{multicols}{2} % Begin two columns
 
-\input{../full_point_estimates.tex}
+\textbf{Common Point Estimates and their Sampling Distributions}
 
-\input{../full_confidence_intervals.tex}
+\textit{Sample Proportion ($\hat{p}$):}
+\begin{align*}
+    &\hat{p} = \frac{X}{n} \quad \text{(Sample proportion)} \\
+    &\hat{p} \stackrel{\text{approx}}{\sim} \text{Normal}\left(p, \sqrt{\frac{p(1-p)}{n}}\right)
+\end{align*}
 
-\input{../full_hyp_tests.tex}
+\textit{Difference of Two Proportions (independent samples):}
+\begin{align*}
+    &(\hat{p}_1 - \hat{p}_2) \stackrel{\text{approx}}{\sim} \text{Normal}\left(p_1 - p_2,\ SE\right) \\
+    &SE = \sqrt{\frac{p_1(1-p_1)}{n_1} + \frac{p_2(1-p_2)}{n_2}}
+\end{align*}
+Conditions for normal approximation (proportions):
+\begin{itemize}
+    \item Random sample/independent observations (within and between groups)
+    \item 10\% condition: $n \leq 0.1N$
+    \item Success-failure condition: $np \ge 10$ and $n(1-p) \ge 10$ (check in each group)
+\end{itemize}
+
+\textit{Sample Mean ($\bar{X}$), known $\sigma$:}
+\begin{align*}
+    &\bar{X} = \frac{1}{n} \sum_{i=1}^{n} X_i \qquad
+    \bar{X} \stackrel{\text{approx}}{\sim} \text{Normal}\left(\mu, \frac{\sigma}{\sqrt{n}}\right)
+\end{align*}
+
+\textit{Sample Mean ($\bar{X}$), unknown $\sigma$:}
+\[
+    \frac{\bar{X}-\mu}{s/\sqrt{n}} \sim t_{df} \qquad SE = \frac{s}{\sqrt{n}} \qquad df = n - 1
+\]
+
+\textit{Difference of Two Means (paired samples):} same as a single mean, but on the differences $D_i = X_{1i} - X_{2i}$:
+\[
+    SE = \frac{s_{diff}}{\sqrt{n_{diff}}} \qquad df = n_{diff} - 1
+\]
+
+\textit{Difference of Two Means (independent samples):}
+\[
+    \frac{(\bar{X}_1 - \bar{X}_2) - (\mu_1 - \mu_2)}{SE} \sim t_{df} \qquad
+    SE = \sqrt{\frac{s_1^2}{n_1} + \frac{s_2^2}{n_2}}
+\]
+\[
+    df \approx \min(n_1 - 1,\ n_2 - 1)
+\]
+
+Conditions for the $t$ distribution (means):
+\begin{itemize}
+    \item Random sample/independent observations; 10\% condition: $n \leq 0.1N$
+    \item Population distribution approximately Normal (no strong skewness or outliers); less important when $n > 30$
+\end{itemize}
+
+\columnbreak
+
+\textbf{Confidence Intervals}
+
+\textit{General Form:}
+\begin{align*}
+    &\text{point estimate} &\pm& \text{margin of error} \\
+    &\text{point estimate} &\pm& (\text{critical value}) \times (\text{standard error})
+\end{align*}
+
+\textit{CI for a Proportion / Difference of Proportions:} When computing SE, use $\hat{p}$ (or $\hat{p}_1$, $\hat{p}_2$) instead of $p$.
+
+\begin{center}
+\begin{tabular}{|l|c|}
+\hline
+\textbf{Confidence Level} & \textbf{Critical value }($z^*$) \\
+\hline
+90\% & 1.645 \\
+95\% & 1.960 \\
+99\% & 2.576 \\
+\hline
+\end{tabular}
+\end{center}
+
+\textit{CI for a Mean / Difference of Means:} use $t^*_{df}$ = \texttt{qt(p = 1 - $\alpha$/2, df)}
+
+\vspace{0.5em}
+
+\textbf{Hypothesis Tests}
+
+\begin{itemize}
+    \item Null hypothesis ($H_0$): Default
+    \item Alternative hypothesis ($H_A$): Research question
+    \item Test statistic: $\dfrac{\text{point estimate} - \text{null value}}{\text{standard error}}$
+    \item P-value: Prob of observing test stat at least as extreme as observed test stat under $H_0$
+    \item Significance level ($\alpha$): $\alpha=Pr(Type\; 1\; error | H_0\; true)$
+    \item Inference: reject $H_0$ if p-value $< \alpha$; otherwise fail to reject $H_0$
+\end{itemize}
+
+\textit{HT for a Proportion} ($H_0: p = p_0$):
+When computing SE under $H_0$, use $p_0$ instead of $\hat{p}$
+
+\textit{HT for a Difference of Proportions} ($H_0: p_1 - p_2 = 0$):
+use the pooled proportion
+\[
+    \hat{p}_{pooled} = \frac{X_1 + X_2}{n_1 + n_2}
+\]
+\[
+    SE = \sqrt{\hat{p}_{pooled}(1-\hat{p}_{pooled})\left(\frac{1}{n_1} + \frac{1}{n_2}\right)}
+\]
+
+\textit{Two-sided p-values in R:}
+\begin{itemize}
+    \item $z$ test: \texttt{2 * pnorm(-abs(z))}
+    \item $t$ test: \texttt{2 * pt(-abs(T), df)}
+\end{itemize}
+
+\begin{center}
+\begin{tabular}{l l | c c}
+\multicolumn{2}{c}{} & \multicolumn{2}{c}{\textbf{Decision}} \\
+& & fail to reject $H_0$ &  reject $H_0$ \\
+  \cline{2-4}
+& $H_0$ true & $\checkmark$ &  Type 1 Error \\
+\raisebox{1.5ex}{\textbf{Truth}} & $H_A$ true & Type 2 Error & $\checkmark$ \\
+  \cline{2-4}
+\end{tabular}
+\end{center}
+
+\end{multicols} % End two columns
 
 \clearpage
 
+\begin{multicols}{2} % Begin two columns
+
+\textbf{Chi-Square Tests}
+
+\textit{Goodness of Fit} ($k$ categories):
+\[
+    X^2 = \sum_{i=1}^{k} \frac{(O_i - E_i)^2}{E_i} \sim \chi^2_{df} \qquad
+    df = k - 1 \qquad E_i = n \times p_{i,0}
+\]
+\textit{Independence} ($r$ rows, $c$ columns): same $X^2$ formula, but
+\begin{align*}
+    & E_{i,j} = \frac{(\text{row } i \text{ total})(\text{column } j \text{ total})}{\text{grand total}} \qquad df = (r - 1)(c - 1)
+\end{align*}
+\textit{Conditions:}
+\begin{itemize}
+    \item Independence: Each case must be independent of the others
+    \item Expected cell counts: All expected counts at least 5
+\end{itemize}
+\textit{p-value} (always the upper tail): \texttt{pchisq(q = X2, df, lower.tail = FALSE)}
+
+\vspace{0.5em}
+
+\textbf{Power}
+
+\begin{itemize}
+    \item $\beta = Pr(\text{Type 2 error} \mid H_A \text{ true})$ \qquad Power $= 1 - \beta = Pr(\text{reject } H_0 \mid H_A \text{ true})$
+    \item Effect size: difference between the true value under $H_A$ and the null value
+    \item Target power is usually 80\% (or 90\%)
+\end{itemize}
+
+\textit{Steps for computing power:}
+\begin{enumerate}
+    \item Draw the sampling distribution of the point estimate under $H_0$ and under $H_A$.
+    \item Find the rejection region under $H_0$, e.g.\ two-sided: null value $\pm z^* \times SE$.
+    \item Power $=$ area under the $H_A$ distribution in the rejection region, e.g.\\
+    \texttt{pnorm(lower, mean = alt, sd = SE) +}\\
+    \texttt{pnorm(upper, mean = alt, sd = SE, lower.tail = FALSE)}
+\end{enumerate}
+
+\textit{Sample size for a target power:} for a two-sided test with $\alpha = 0.05$ and 80\% power, the effect size must be about $(1.96 + 0.84) \times SE = 2.8 \times SE$; solve for $n$.
+
+\columnbreak
+
 \textbf{Comparing Means with ANOVA}
+
+\textit{Hypotheses} ($k$ groups):
+\begin{itemize}
+    \item $H_0$: $\mu_1 = \mu_2 = \cdots = \mu_k$
+    \item $H_A$: At least one mean is different
+\end{itemize}
 
 \textit{Conditions:}
 \begin{itemize}
@@ -58,7 +262,7 @@
 \hline
  & Df & Sum Sq & Mean Sq & F value & Pr($>$F) \\
 \hline
-Group & $df_G$ & SSG & MSG & $F$ & \\
+Group & $df_G$ & SSG & MSG & $F$ & p-value \\
 Error & $df_E$ & SSE & MSE & & \\
 \hline
 Total & $df_T$ & SST & & & \\
@@ -75,6 +279,23 @@ Total & $df_T$ & SST & & & \\
 }
 
 where $k$ is the number of groups and $n$ is the total sample size ($df_G = k-1$, $df_E = n-k$, $df_T = n-1$).
+
+\[
+    F = \frac{\text{variability between groups}}{\text{variability within groups}}
+\]
+
+\textit{p-value} (upper tail of the $F$ distribution): \texttt{pf(q = F, df1 = $df_G$, df2 = $df_E$, lower.tail = FALSE)}
+
+
+\vspace{0.5em}
+
+\textbf{Multiple Comparisons}
+
+\textit{Bonferroni correction} for $K$ tests (comparisons): use the significance level
+\[
+    \alpha^* = \frac{\alpha}{K}
+\]
+for each test. Comparing all pairs of $k$ groups: $K = \dfrac{k(k-1)}{2}$.
 
 \end{multicols} % End two columns
 

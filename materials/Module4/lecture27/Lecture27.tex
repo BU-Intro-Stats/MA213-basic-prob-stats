@@ -10,11 +10,11 @@
 
 % Option 2: Handouts without solutions
 
-%\documentclass[11pt,containsverbatim,handout]{beamer}
-%\usepackage{pgfpages}
-%\pgfpagesuselayout{4 on 1}[letterpaper,landscape,border shrink=5mm]
-%\newcommand{\soln}[1]{ }
-%\newcommand{\solnGr}{ }
+% \documentclass[11pt,containsverbatim,handout]{beamer}
+% \usepackage{pgfpages}
+% % \pgfpagesuselayout{4 on 1}[letterpaper,landscape,border shrink=5mm]
+% \newcommand{\soln}[1]{ }
+% \newcommand{\solnGr}{ }
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 % Style
@@ -399,7 +399,7 @@ Solve the problem backwards. Start by using the normal approximation (can go bac
 % alternative is shaded (see figures/power_bp_80pct.R). Overlay 3: curves only;
 % overlay 4: same figure plus the 0.84 SE / 1.96 SE arrows.
 \begin{center}
-\only<3>{\includegraphics[width=0.85\textwidth]{figures/power_bp_80pct_noarrows.png}}%
+\only<3| handout:0>{\includegraphics[width=0.85\textwidth]{figures/power_bp_80pct_noarrows.png}}%
 \only<4->{\includegraphics[width=0.85\textwidth]{figures/power_bp_80pct.png}}
 \end{center}
 

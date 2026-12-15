@@ -224,6 +224,94 @@ p-value is the probability of at least as large a ratio between the ``between gr
 \end{frame}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Carried over from Lecture 29
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\section{Edfinity Quiz: ANOVA interpretation}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\begin{frame}
+\frametitle{Conclusion - in context}
+
+\pq{What is the conclusion of the hypothesis test?}
+
+$\:$ \\
+
+The data provide convincing evidence that the average aldrin concentration
+\begin{enumerate}[(a)]
+
+\item  is different for all groups.
+
+\item on the surface is lower than the other levels.
+
+\solnMult{is different for at least one group.}
+
+\item is the same for all groups.
+
+\end{enumerate}
+
+\end{frame}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\begin{frame}
+\frametitle{Conclusion}
+
+\begin{itemize}
+
+\item  If p-value is small (less than $\alpha$), reject $H_0$. The data provide convincing evidence that at least one mean is different from (but we can't tell which one).
+
+\pause
+
+\item If p-value is large, fail to reject $H_0$. The data do not provide convincing evidence that at least one pair of means are different from each other, the observed differences in sample means are attributable to sampling variability (or chance).
+
+\end{itemize}
+
+\end{frame}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\subsection{Checking conditions}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\begin{frame}[fragile]
+\frametitle{(1) independence}
+
+\dq{Does this condition appear to be satisfied?}
+
+\soln{\only<2>{In this study the we have no reason to believe that the aldrin concentration won't be independent of each other.}}
+
+\end{frame}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\begin{frame}[fragile]
+\frametitle{(2) approximately normal}
+
+\dq{Does this condition appear to be satisfied?}
+
+\begin{center}
+\includegraphics[width=\textwidth]{\chpvii@path/7-5_anova/figures/aldrin/normal}
+\end{center}
+
+\end{frame}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\begin{frame}[fragile]
+\frametitle{(3) constant variance}
+
+\dq{Does this condition appear to be satisfied?}
+
+\begin{center}
+\includegraphics[width=0.7\textwidth]{\chpvii@path/7-5_anova/figures/aldrin/homo}
+\end{center}
+
+\end{frame}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 \subsection{Multiple comparisons \& Type 1 error rate}
 

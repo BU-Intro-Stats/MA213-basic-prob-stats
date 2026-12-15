@@ -4,17 +4,17 @@
 
 % Option 1: Slides with solutions
 
-\documentclass[slidestop,compress,mathserif]{beamer}
-\newcommand{\soln}[1]{\textit{#1}}
-\newcommand{\solnGr}[1]{#1}
+% \documentclass[slidestop,compress,mathserif]{beamer}
+% \newcommand{\soln}[1]{\textit{#1}}
+% \newcommand{\solnGr}[1]{#1}
 
 % Option 2: Handouts without solutions
 
-% \documentclass[11pt,containsverbatim,handout]{beamer}
-% \usepackage{pgfpages}
-% \pgfpagesuselayout{resize to}[letterpaper,landscape,border shrink=5mm]
-% \newcommand{\soln}[1]{ }
-% \newcommand{\solnGr}{ }
+\documentclass[11pt,containsverbatim,handout]{beamer}
+\usepackage{pgfpages}
+\pgfpagesuselayout{resize to}[letterpaper,landscape,border shrink=5mm]
+\newcommand{\soln}[1]{ }
+\newcommand{\solnGr}{ }
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 % Style
@@ -196,7 +196,7 @@ ANOVA is used to assess whether the mean of the outcome variable is different fo
 \begin{itemize}
 \item[] \mathhl{H_0:} The mean outcome is the same across all categories, 
 \[\mu_1 = \mu_2 = \cdots = \mu_k, \]
-where $\mu_i$ represents the mean of the outcome for observations in category $i$.
+where $\mu_j$ represents the mean of the outcome for observations in category $j$.
 \item[]
 \item[] \mathhl{H_A:} At least one mean is different than others.
 \end{itemize}
@@ -443,8 +443,8 @@ $H_A: \mu_B > \mu_M > \mu_S$ \\
 {
 Measures the variability between groups 
 \vspace{-0.25cm}
-\[ SSG = \sum_{i = 1}^{k} n_i (\bar{x}_i - \bar{x})^2 \]
-where $n_i$ is each group size, $\bar{x}_i$ is the average for each group, $\bar{x}$ is the overall (grand) mean.
+\[ SSG = \sum_{j = 1}^{k} n_j (\bar{x}_j - \bar{x})^2 \]
+where $k$ is the number of groups, $n_j$ is the size of group $j$, $\bar{x}_j$ is the mean of group $j$, and $\bar{x}$ is the overall (grand) mean.
 }
 
 \pause
@@ -507,8 +507,8 @@ SSG &=& \pr{ 10 \times (6.04 - 5.1)^2 } \\
 {
 Measures the overall variability
 \vspace{-0.25cm}
-\[ SST = \sum_{i = 1}^{n} (x_i - \bar{x})^2 \]
-where $x_i$ represent each observation in the dataset.
+\[ SST = \sum_{j = 1}^{k} \sum_{i = 1}^{n_j} (x_{ij} - \bar{x})^2 \]
+where $x_{ij}$ is the $i$-th observation in group $j$.
 }
 
 \pause
@@ -551,7 +551,9 @@ SST &=& (3.8 - 5.1)^2 + (4.8 - 5.1)^2 + (4.9 - 5.1)^2 + \cdots + (5.2 - 5.1)^2 \
 \formula{Sum of squares error, SSE}
 {
 Measures the variability within groups:
-\[ SSE = \sum_{i = 1}^{n} (x_i - \bar{x}_i)^2 \]
+\vspace{-0.25cm}
+\[ SSE = \sum_{j = 1}^{k} \sum_{i = 1}^{n_j} (x_{ij} - \bar{x}_j)^2 \]
+where each observation is compared to its own group mean $\bar{x}_j$.
 
 But it's easier to calculate as:
 \[ SSE = SST - SSG \]

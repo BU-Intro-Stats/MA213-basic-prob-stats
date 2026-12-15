@@ -10,11 +10,11 @@
 
 % Option 2: Handouts without solutions
 
-%\documentclass[11pt,containsverbatim,handout]{beamer}
-%\usepackage{pgfpages}
-%\pgfpagesuselayout{resize to}[letterpaper,landscape,border shrink=5mm]
-%\newcommand{\soln}[1]{ }
-%\newcommand{\solnGr}{ }
+% \documentclass[11pt,containsverbatim,handout]{beamer}
+% \usepackage{pgfpages}
+% \pgfpagesuselayout{resize to}[letterpaper,landscape,border shrink=5mm]
+% \newcommand{\soln}[1]{ }
+% \newcommand{\solnGr}{ }
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 % Style
@@ -66,6 +66,191 @@ Some images may be included under fair use guidelines (educational purposes).}}
 \include{Lecture28_announcements}
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 % Sections
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Recap of Lecture 27 (from slide 16): Blood pressure power example
+% Copied from ../lecture27/Lecture27.tex; figure paths point to ../lecture27/figures
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{frame}
+\frametitle{Reminder: Power}
+  \begin{center}
+      \includegraphics[width=\textwidth]{../Lecture27/figures/whatif_baseline.png}
+  \end{center}
+\end{frame}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\begin{frame}
+\frametitle{Example - BP, required sample size for 80\% power}
+
+{\dq
+{\footnotesize
+What sample size will lead to a power of 80\% for this test? (Effect of interest: $\mu_{trmt} - \mu_{ctrl} = -3$ mmHg, $\sigma = 12$, $\alpha = 0.05$, two-sided.)
+}}
+
+\pause
+\footnotesize{
+Solve the problem backwards: find the SE that gives exactly 80\% power, then find the $n$ that gives that SE. (Normal approximation; switch to $t$ if $n$ turns out small.)
+}
+
+\pause
+
+% Figure drawn with SE = 3 / (1.96 + 0.84) = 1.07 so that exactly 80% of the
+% alternative is shaded (see ../lecture27/figures/power_bp_80pct.R). Overlay 3: curves only;
+% overlay 4: same figure plus the 0.84 SE / 1.96 SE arrows.
+\begin{center}
+\only<3| handout:0>{\includegraphics[width=0.85\textwidth]{../lecture27/figures/power_bp_80pct_noarrows.png}}%
+\only<4->{\includegraphics[width=0.85\textwidth]{../lecture27/figures/power_bp_80pct.png}}
+\end{center}
+
+\pause[5]
+{\footnotesize
+\textbf{Key idea:} the \red{cutoff} (left dotted line) has to satisfy two conditions at once:
+\begin{itemize}
+  \item \textcolor{blue}{Null curve:} only $\alpha/2 = 2.5\%$ of it lies to the left of the cutoff $\Rightarrow$ cutoff is \textbf{1.96 SE} below $0$
+  \item \textcolor{green!50!black}{Alternative curve:} $80\%$ of it lies to the left of the cutoff (that area is the power) $\Rightarrow$ cutoff is \textbf{0.84 SE} above $-3$
+\end{itemize}
+}
+\end{frame}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\begin{frame}[fragile]
+\frametitle{Where do 1.96 and 0.84 come from? \texttt{qnorm}}
+
+{\footnotesize
+\texttt{qnorm(p)} returns the $z$ value with area $p$ to its \textbf{left} under the standard normal curve $N(0,1)$.
+}
+
+\begin{columns}[T]
+\begin{column}{0.5\textwidth}
+\centering
+{\footnotesize \textbf{From the null curve} ($\alpha = 0.05$)}\\[0.3em]
+\includegraphics[width=\textwidth]{figures/qnorm_975.png}
+{\scriptsize
+Two-sided test: $2.5\%$ in each tail, so $97.5\%$ lies to the left of $z^\star$.
+\begin{verbatim}
+> qnorm(p = 0.975)
+[1] 1.959964
+\end{verbatim}
+\vspace{-0.8em}
+Cutoff $= 0 - 1.96 \times SE$
+}
+\end{column}
+\pause
+\begin{column}{0.5\textwidth}
+\centering
+{\footnotesize \textbf{From the alternative} (power $= 0.80$)}\\[0.3em]
+\includegraphics[width=\textwidth]{figures/qnorm_80.png}
+{\scriptsize
+We need $80\%$ of the alternative curve on the rejection side of the cutoff.
+\begin{verbatim}
+> qnorm(p = 0.80)
+[1] 0.8416212
+\end{verbatim}
+\vspace{-0.8em}
+Cutoff $= -3 + 0.84 \times SE$
+}
+\end{column}
+\end{columns}
+\end{frame}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\begin{frame}[fragile]
+\frametitle{Example - BP, solving for SE and then $n$}
+
+{\footnotesize
+Both expressions describe the \textbf{same} cutoff, so set them equal:
+}
+{\small
+\begin{align*}
+0 - 1.96 \times SE &= -3 + 0.84 \times SE \\
+\underbrace{3}_{\text{distance between centers}} &= (1.96 + 0.84) \times SE
+\end{align*}
+}
+
+\pause
+
+\begin{columns}[T]
+\begin{column}{0.45\textwidth}
+{\footnotesize
+\begin{verbatim}
+> qnorm(0.975) + qnorm(0.80)
+[1] 2.801585
+\end{verbatim}
+}
+\[ SE = \frac{3}{2.80} = 1.07142 \]
+\end{column}
+\pause
+\begin{column}{0.55\textwidth}
+\[ 1.07142 = \sqrt{ \frac{12^2}{n} + \frac{12^2}{n} } \]
+\pause
+\[ n = \frac{2 \times 12^2}{1.07142^2} = 250.88 \;\rightarrow\; n \ge 251 \]
+\end{column}
+\end{columns}
+
+% \pause
+% \vspace{0.5em}
+% {\footnotesize
+% \textbf{General recipe:} \quad $SE_{\text{needed}} = \dfrac{\text{effect size}}{z_{1-\alpha/2} + z_{\text{power}}}
+% = \dfrac{|\mu_A - \mu_0|}{\texttt{qnorm(1 - alpha/2)} + \texttt{qnorm(power)}}$ \\[0.3em]
+% (The right-hand rejection region, above $+2.1$, contributes essentially no power here, so we ignore it.)
+% }
+\end{frame}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\begin{frame}
+\frametitle{Recap}
+
+\begin{itemize}
+\item Calculate required sample size for a desired level of power
+\item Calculate power for a range of sample sizes, then choose the sample size that yields the target power (usually 80\% or 90\%)
+\end{itemize}
+\begin{center}
+\includegraphics[width=0.7\textwidth]{\chp7@path/7-4_power/figures/power/power_curve_neg-3}
+\end{center}
+
+\end{frame}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\begin{frame}
+\frametitle{Achieving desired power}
+
+There are several ways to increase power (and hence decrease type 2 error rate):
+
+\pause
+
+{\small
+\begin{enumerate}
+
+\item Increase the sample size.
+
+\pause
+
+\item Decrease the standard deviation of the sample, which essentially has the same effect as increasing the sample size (it will decrease the standard error). With a smaller $s$ we have a better chance of distinguishing the null value from the observed point estimate. This is difficult to ensure but cautious measurement process and limiting the population so that it is more homogenous may help.
+
+\pause
+
+\item Increase $\alpha$, which will make it more likely to reject $H_0$ (but note that this has the side effect of increasing the Type 1 error rate).
+
+\pause
+
+\item Consider a larger effect size. If the true mean of the population is in the alternative hypothesis but close to the null value, it will be harder to detect a difference.
+
+\end{enumerate}
+}
+
+\end{frame}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% End of Lecture 27 recap
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
