@@ -14,7 +14,10 @@ sample_plot_sampling_dist_fn <- function(pop_N,pop_proportion,sample_size,K,
   population <- c(rep("support", pop_proportion*pop_N), rep("not", (1-pop_proportion)*pop_N))
   
   # Run the experiment K times
-  simulation <- replicate(K, sample_phat_fn(population, n=sample_size))
+  simulation <- rep(0, K)
+  for (i in 1:K) {
+    simulation[i] <- sample_phat_fn(population, n=sample_size)
+  }
   
   # mean and standard deviation of sampling distribution
   m = mean(simulation)

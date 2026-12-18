@@ -1,5 +1,5 @@
 \documentclass[11pt]{article}
-\usepackage[margin=1in]{geometry}
+\usepackage[margin=0.75in]{geometry}
 \usepackage{array}
 \usepackage{enumitem}
 \usepackage{xcolor}
@@ -26,11 +26,14 @@
 \definecolor{discusscolor}{RGB}{214,234,255}
 \definecolor{funfactcolor}{RGB}{222,247,222}
 \definecolor{debatecolor}{RGB}{255,221,221}
+\definecolor{checkincolor}{RGB}{232,222,250}
 
 \newcommand{\calloutbox}[3]{%
   \vspace{4pt}\noindent
+  \begin{minipage}{\linewidth}
   \colorbox{#1}{\parbox{0.96\linewidth}{\textbf{#2}}}\\[2pt]
   \noindent\fbox{\begin{minipage}{0.94\linewidth}\vspace{2pt}#3\vspace{2pt}\end{minipage}}
+  \end{minipage}
   \vspace{6pt}
 }
 \newcommand{\predictbox}[1]{\calloutbox{predictcolor}{PREDICTION TIME}{#1}}
@@ -38,6 +41,13 @@
 \newcommand{\funfact}[1]{\calloutbox{funfactcolor}{FUN FACT}{#1}}
 \newcommand{\debatebox}[1]{\calloutbox{debatecolor}{DEBATE CORNER}{#1}}
 \newcommand{\claimbox}[1]{\calloutbox{funfactcolor}{CLAIM, EVIDENCE, CONTEXT}{#1}}
+\newcommand{\checkinbox}[1]{%
+  \calloutbox{checkincolor}{CHECK IN: Call over an instructor}{%
+    \begin{minipage}[c]{0.72\linewidth}#1\end{minipage}\hfill
+    \begin{minipage}[c]{0.2\linewidth}\centering
+      \fbox{\rule{0pt}{0.45in}\hspace{0.9in}}\\[2pt]
+      {\small Instructor initials}
+    \end{minipage}}}
 \newcommand{\badge}[1]{$[\ ]$ \textbf{#1}}
 
 \newcommand{\writebox}[1]{
@@ -110,23 +120,11 @@ str(air)
 str(titanic)
 \end{lstlisting}
 
-\discussbox{Before calculating anything, discuss with your partner: What does one row represent in each data set? Which variables are numerical? Which variables are categorical?}
-
 \section*{Question 1. What kind of data are we looking at?}
 
-Classify the variables and decide what kinds of exploratory data analysis are possible for each data set.
+\discussbox{Before calculating anything, discuss with your partner: What does one row represent in each data set? Which variables are numerical? Which variables are categorical?}
 
-\begin{center}
-\begin{tabular}{|p{0.18\textwidth}|p{0.24\textwidth}|p{0.21\textwidth}|p{0.21\textwidth}|}
-\hline
-\textbf{Data set} & \textbf{Observational unit} & \textbf{Numerical variables} & \textbf{Categorical variables}\\
-\hline
-\texttt{airquality} & & & \\[30pt]
-\hline
-\texttt{Titanic} & & & \\[30pt]
-\hline
-\end{tabular}
-\end{center}
+\discussbox{What patterns or relationships might we expect to find in each data set?}
 
 \writebox{Write one possible research question for each data set.}
 
@@ -156,6 +154,8 @@ ggplot(solar_by_month, aes(x = factor(________), y = solar_r_avg)) +
 
 \writebox{Which month has the highest average solar radiation? Was your prediction correct?}
 
+\checkinbox{\textbf{Check-in 1.} Show your summary table and bar plot, and explain what \texttt{na.rm = TRUE} does and why you need it here.}
+
 \section*{Question 3. How are temperature and solar radiation related?}
 
 A scatter plot is useful when both variables are numerical. Create a plot comparing \texttt{Temp} and \texttt{Solar.R}.
@@ -179,7 +179,7 @@ ggplot(air_clean, aes(x = Temp, y = Solar.R)) +
 
 \section*{Question 4. Can we categorize air quality conditions?}
 
-Use \texttt{mutate()} to create categories. First, remove rows with missing \texttt{Ozone} or \texttt{Wind}. Then classify ozone as high or low using the median, and classify wind speed using simplified Beaufort-style categories.
+Look at how the code below uses \texttt{mutate()} to create simplified Beaufort-style categories (recall the Beaufort wind scale from Tutorial 2). What is each part of the code doing? How are the new variables \texttt{ozone\_level} and \texttt{wind\_level} created?
 
 \begin{lstlisting}[language=R]
 air_categories <- air %>%
@@ -203,19 +203,15 @@ ozone_wind_table <- air_categories %>%
 ozone_wind_table
 \end{lstlisting}
 
-\begin{center}
-\begin{tabular}{|p{0.28\textwidth}|p{0.28\textwidth}|p{0.34\textwidth}|}
-\hline
-\textbf{New variable} & \textbf{Type} & \textbf{How it was created}\\
-\hline
-\texttt{ozone\_level} & & \\[22pt]
-\hline
-\texttt{wind\_level} & & \\[22pt]
-\hline
-\end{tabular}
-\end{center}
+\writebox{What does the \texttt{filter()} line do here?}
+
+\writebox{The \texttt{ifelse()} function takes three arguments: a condition, a value if TRUE, and a value if FALSE. In words, what rule does \texttt{ifelse()} use to assign \texttt{ozone\_level}?}
+
+\writebox{The \texttt{case\_when()} function checks a list of conditions in order and uses the value tied to the first one that is TRUE. Why does \texttt{case\_when()} make more sense than \texttt{ifelse()} for this variable?}
 
 \debatebox{The original \texttt{Wind} variable is numerical. After you create \texttt{wind\_level}, should it be treated as numerical or categorical? Make your case.}
+
+\checkinbox{\textbf{Check-in 2.} Show your scatter plot description from Question 3, and walk an instructor through what the \texttt{filter()}, \texttt{ifelse()}, and \texttt{case\_when()} lines do.}
 
 \section*{Question 5. Did Titanic survival differ by class?}
 
@@ -254,24 +250,38 @@ ggplot(class_survival_table, aes(x = Class, y = n, fill = Survived)) +
   )
 \end{lstlisting}
 
-\claimbox{In the Titanic data, passenger class and survival appear to be related because \underline{\hspace{5cm}}. My evidence is \underline{\hspace{5cm}}.}
+\claimbox{In the Titanic data, passenger class and survival \underline{\hspace{5cm}} (do/do not) appear to be related. My evidence is \underline{\hspace{5cm}}.}
 
-\section*{Optional Challenge}
+\checkinbox{\textbf{Check-in 3.} Show your count plot and your proportion plot, and explain why the class with the most survivors is not the class with the highest survival rate.}
 
-Investigate survival by \texttt{Sex} and \texttt{Age}. Then count the number of male children in the data.
+\section*{Question 7. Did survival differ by sex or age?}
+
+Using the same approach as above, investigate whether survival differed by \texttt{Sex} and by \texttt{Age}. 
+
+\writebox{Which sex had the highest survival count? Which had the highest survival rate?}
+
+\writebox{Which age group had the highest survival rate? Was the difference between children and adults large or small?}
+
+\discussbox{Does the pattern you see for \texttt{Sex} resemble the pattern you saw for \texttt{Class}? What about the pattern for \texttt{Age}?}
+
+\claimbox{In the Titanic data, \underline{\hspace{3cm}} appears to be more strongly related to survival than \underline{\hspace{3cm}}. My evidence is \underline{\hspace{5cm}}.}
+
+\section*{Question 8. Is there an interaction between sex and class?}
+
+So far you have looked at survival by class alone and by sex alone. But the effect of class on survival might not be the same for both sexes -- this is called an \textbf{interaction}. A mosaic plot can show three categorical variables at once: the width of each column reflects the number of passengers in that group, and the height of the colored blocks within a column reflects the proportion who survived.
+
+\predictbox{Do you think the ``women and children first'' policy applied equally across all three passenger classes? Why or why not?}
 
 \begin{lstlisting}[language=R]
-sex_age_table <- titanic %>%
-  count(Sex, Age)
-
-sex_age_table
-
-child_male <- titanic %>%
-  filter(Sex == "Male", Age == "Child") %>%
-  summarize(total = n())
-
-child_male
+sex_class_survival_table <- table(titanic$Sex, titanic$Class, titanic$Survived)
+mosaicplot(sex_class_survival_table, color=TRUE)
 \end{lstlisting}
 
+\discussbox{Look at the survival split within each Class-by-Sex combination. In which combination is the survival rate highest? In which is it lowest? Does the class pattern look the same for men as it does for women?}
+
+\claimbox{The relationship between class and survival \underline{\hspace{3cm}} (does / does not) appear to depend on sex. I believe this because \underline{\hspace{5cm}}.}
+
+
+\checkinbox{\textbf{Check-in 4.} Show your plots for \texttt{Sex} and \texttt{Age} and your mosaic plot, and explain whether the class pattern is the same for men and women. Turn in this worksheet with as much as you completed.}
 
 \end{document}

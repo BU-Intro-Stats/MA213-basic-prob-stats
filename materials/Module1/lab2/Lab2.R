@@ -4,6 +4,9 @@
 #
 # This file is intentionally a starter, not a solution key. Some lines
 # are commented out because you need to fill in the missing pieces first.
+# 
+# Tip: you can comment/uncomment lines in RStudio with 
+# Ctrl+Shift+C (Windows) or Cmd+Shift+C (Mac).
 ############################################################
 
 library(dplyr)
@@ -28,10 +31,10 @@ str(cars)
 
 
 ############################################################
-# Question 1. Classify the Variables
+# Question 1. Identify the Observational Units
 ############################################################
 
-# Use the activity handout to classify variables from both data sets.
+# Use the activity handout to identify what one row of each data set represents.
 # No code is required here, but head() and str() above should help.
 
 
@@ -92,7 +95,38 @@ chosen_name <- "Emma"
 
 
 ############################################################
-# Question 4. Build a Contingency Table
+# Question 4. Build a Pipeline One Step at a Time
+############################################################
+
+# Pick two names of the SAME sex (two girls' names or two boys' names).
+# name1 <- "________"
+# name2 <- "________"
+#
+# rivalry <- baby_names %>%
+#   filter(female == name1 | female == name2 | male == name1 | male == name2) %>%
+#   mutate(tracked_name = ifelse(female %in% c(name1, name2), female, male)) %>%
+#   group_by(tracked_name) %>%
+#   summarize(best_rank = min(________), years_in_data = n())
+# rivalry
+
+# Interpretation:
+# Which name has been in the data longer? Which reached the better rank?
+
+
+# Now split the pipeline into four steps, one verb per step.
+# After each step, use head() and nrow() to look at the result.
+
+# step1 <- baby_names %>% ________
+# step2 <- step1 %>% ________
+# step3 <- step2 %>% ________
+# step4 <- step3 %>% ________
+
+# After each step: how many rows are there, and what does one row represent?
+# group_by() does not change the number of rows. Print step3 (not head(step3)):
+# what did it change?
+
+############################################################
+# Question 5. Build a Contingency Table
 ############################################################
 
 # First, make the transmission code readable.
@@ -105,54 +139,13 @@ chosen_name <- "Emma"
 
 
 # Build a contingency table for transmission type and cylinder group.
-# You can use table() OR count().
 
-# Option 1: table()
 # transmission_cyl_table <- table(cars2$________, cars2$________)
 # transmission_cyl_table
-
-
-# Option 2: dplyr count()
-# transmission_cyl_counts <- cars2 %>%
-#   count(________, ________)
-#
-# transmission_cyl_counts
 
 # Interpretation:
 # Which transmission/cylinder combinations are most common?
 # Which combinations are rare or missing?
-
-
-############################################################
-# Question 5. Compare Cylinder Groups and Close the Case
-############################################################
-
-# cylinder_summary <- cars2 %>%
-#   group_by(________) %>%
-#   summarize(
-#     avg_mpg = mean(________),
-#     avg_hp = mean(________),
-#     number_of_cars = n()
-#   )
-#
-# cylinder_summary
-
-# Interpretation:
-# What happens to average mpg and average hp as cylinder count changes?
-
-
-############################################################
-# Optional Challenge: Create a Power Category
-############################################################
-
-# cars_power <- cars2 %>%
-#   mutate(power_group = ifelse(hp > median(hp), "high horsepower", "lower horsepower"))
-#
-# power_summary <- cars_power %>%
-#   group_by(power_group) %>%
-#   summarize(avg_mpg = mean(________), number_of_cars = n())
-#
-# power_summary
 
 
 ############################################################

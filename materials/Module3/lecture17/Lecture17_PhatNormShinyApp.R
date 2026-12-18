@@ -35,7 +35,10 @@ server <- function(input, output) {
       sampler_fn <- if (isTRUE(input$use_succession)) succession_phat_fn else sample_get_phat_fn
       
       # Run simulation
-      simulation <- replicate(K, sampler_fn(population, input$n))
+      simulation <- rep(0, K)
+      for (i in 1:K) {
+        simulation[i] <- sampler_fn(population, input$n)
+      }
       
       title <- sprintf("Histogram of p-hat values from experiment with %sx%s samples%s", 
                        K, input$n, ifelse(isTRUE(input$use_succession), " (succession-adjusted)", ""))

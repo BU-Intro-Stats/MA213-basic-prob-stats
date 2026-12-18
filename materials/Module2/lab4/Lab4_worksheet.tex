@@ -1,5 +1,5 @@
 \documentclass[11pt]{article}
-\usepackage[margin=1in]{geometry}
+\usepackage[margin=0.75in]{geometry}
 \usepackage{array}
 \usepackage{enumitem}
 \usepackage{xcolor}
@@ -26,11 +26,14 @@
 \definecolor{discusscolor}{RGB}{214,234,255}
 \definecolor{funfactcolor}{RGB}{222,247,222}
 \definecolor{debatecolor}{RGB}{255,221,221}
+\definecolor{checkincolor}{RGB}{232,222,250}
 
 \newcommand{\calloutbox}[3]{%
   \vspace{4pt}\noindent
+  \begin{minipage}{\linewidth}
   \colorbox{#1}{\parbox{0.96\linewidth}{\textbf{#2}}}\\[2pt]
   \noindent\fbox{\begin{minipage}{0.94\linewidth}\vspace{2pt}#3\vspace{2pt}\end{minipage}}
+  \end{minipage}
   \vspace{6pt}
 }
 \newcommand{\predictbox}[1]{\calloutbox{predictcolor}{PREDICTION TIME}{#1}}
@@ -38,6 +41,13 @@
 \newcommand{\funfact}[1]{\calloutbox{funfactcolor}{FUN FACT}{#1}}
 \newcommand{\debatebox}[1]{\calloutbox{debatecolor}{DEBATE CORNER}{#1}}
 \newcommand{\claimbox}[1]{\calloutbox{funfactcolor}{CLAIM, EVIDENCE, CONTEXT}{#1}}
+\newcommand{\checkinbox}[1]{%
+  \calloutbox{checkincolor}{CHECK IN: Call over an instructor}{%
+    \begin{minipage}[c]{0.72\linewidth}#1\end{minipage}\hfill
+    \begin{minipage}[c]{0.2\linewidth}\centering
+      \fbox{\rule{0pt}{0.45in}\hspace{0.9in}}\\[2pt]
+      {\small Instructor initials}
+    \end{minipage}}}
 \newcommand{\badge}[1]{$[\ ]$ \textbf{#1}}
 
 \newcommand{\writebox}[1]{
@@ -93,10 +103,10 @@
 \textbf{Files used:} No data file is needed. You will generate data using simulation in R.
 
 \begin{sloppypar}
-\textbf{Skills practiced:} \texttt{sample()}, \texttt{if}, \texttt{function()}, \texttt{replicate()}, \texttt{table()}, \texttt{mean()}, \texttt{var()}, and \texttt{ggplot()}.
+\textbf{Skills practiced:} \texttt{sample()}, \texttt{if}, \texttt{function()}, \texttt{for} loops, \texttt{table()}, \texttt{mean()}, \texttt{var()}, and \texttt{ggplot()}.
 \end{sloppypar}
 
-\textbf{Your mission:} Decide whether each game is worth playing, explain the risk using variance, and use simulation to discover the probability rules rather than take them on faith.
+\textbf{Your mission:} Decide whether Game A is worth playing, use simulation to see where its expected value comes from, and explain its risk using variance.
 
 \section*{Icebreaker}
 
@@ -189,18 +199,18 @@ Winnings & & & & & & & & & & \\[16pt]
 
 \shortwritebox{My average over 10 rounds: \hspace{2cm} My partner's average over 10 rounds:}
 
-Now let R do the repeating. \texttt{replicate()} runs a function many times and collects the results.
+Now let R do the repeating. A \texttt{for} loop runs the same code many times. Here it plays 10000 games and stores each game's winnings in the vector \texttt{results}; then we average the first 10, 100, 1000, and 10000 games.
 
 \begin{lstlisting}[language=R]
-results_10    <- replicate(10, play_game_a())
-results_100   <- replicate(100, play_game_a())
-results_1000  <- replicate(1000, play_game_a())
-results_10000 <- replicate(10000, play_game_a())
+results <- rep(0, 10000)
+for (i in 1:10000) {
+  results[i] <- play_game_a()
+}
 
-mean(results_10)
-mean(results_100)
-mean(results_1000)
-mean(results_10000)
+mean(results[1:10])
+mean(results[1:100])
+mean(results[1:1000])
+mean(results[1:10000])
 \end{lstlisting}
 
 \begin{center}
@@ -225,13 +235,11 @@ mean(results_10000)
 
 \section*{Question 2. Where did that number come from?}
 
-You just discovered a number by simulation. It has a name: the \textbf{expected value} of the game, written $E(X)$, where $X$ is the amount of money you win from one play. The formula below is a shortcut for computing the long-run average \emph{without} having to run the simulation.
+You just discovered a number by simulation. It has a name: the \textbf{expected value} of the game, written $E(X)$, where $X$ is the amount of money you win from one play. The expected value is the theoretical long-run average:
 
 \[
-E(X) = \sum_i x_iP(x_i).
+E(X) = \sum_i x_iP(x_i) = x_1P(x_1) + x_2P(x_2).
 \]
-
-Each outcome contributes its value $x_i$ weighted by how often it happens, $P(x_i)$.
 
 \begin{center}
 \begin{tabular}{|p{0.22\textwidth}|p{0.26\textwidth}|p{0.42\textwidth}|}
@@ -258,6 +266,8 @@ E_X
 
 \writebox{Show your expected value calculation by hand. How close is it to the number your 10000-game simulation settled on in Question 1?}
 
+\checkinbox{\textbf{Check-in 1.} Show your Question 1 table and your expected value calculation, and explain how the simulated averages and $E(X)$ are related.}
+
 \section*{Question 3. What does the law of large numbers look like?}
 
 The \textbf{law of large numbers} says the average of many independent repetitions gets closer to the expected value in the long run. You saw this happen in a table. Now watch it happen in a picture.
@@ -269,7 +279,10 @@ From this point on we use \texttt{set.seed()}. Setting a seed fixes R's random n
 \begin{lstlisting}[language=R]
 set.seed(213)
 n_games <- 10000
-results_a <- replicate(n_games, play_game_a())
+results_a <- rep(0, n_games)
+for (i in 1:n_games) {
+  results_a[i] <- play_game_a()
+}
 
 cumulative_data_a <- data.frame(
   game = 1:n_games,
@@ -295,7 +308,14 @@ In Question 1 you and your partner got different answers from 100 games. That me
 
 \begin{lstlisting}[language=R]
 set.seed(2024)
-means_100 <- replicate(500, mean(replicate(100, play_game_a())))
+means_100 <- rep(0, 500)
+for (k in 1:500) {
+  games <- rep(0, 100)
+  for (i in 1:100) {
+    games[i] <- play_game_a()
+  }
+  means_100[k] <- mean(games)
+}
 
 mean(means_100)
 sd(means_100)
@@ -314,7 +334,14 @@ Now repeat with 1000 games per repetition instead of 100.
 
 \begin{lstlisting}[language=R]
 set.seed(2025)
-means_1000 <- replicate(500, mean(replicate(1000, play_game_a())))
+means_1000 <- rep(0, 500)
+for (k in 1:500) {
+  games <- rep(0, 1000)
+  for (i in 1:1000) {
+    games[i] <- play_game_a()
+  }
+  means_1000[k] <- mean(games)
+}
 
 mean(means_1000)
 sd(means_1000)
@@ -333,6 +360,8 @@ sd(means_1000)
 \end{center}
 
 \writebox{Which quantity in the table changed a lot when you went from 100 to 1000 games, and which stayed about the same? Explain what that tells you about \emph{where} the average lands versus \emph{how much} it bounces around.}
+
+\checkinbox{\textbf{Check-in 2.} Show your cumulative average plot and your table of the 500 averages, and explain why their SD shrank while their mean stayed put.}
 
 \section*{Question 4. How risky is Game A?}
 
@@ -381,239 +410,37 @@ Standard deviation & & \\[18pt]
 
 \writebox{What does the standard deviation tell you about the typical size of the swings in Game A? Is the expected value alone enough to decide whether to play?}
 
-\section*{Question 5. Probability rules, discovered by simulation}
+\checkinbox{\textbf{Check-in 3.} Show your table of theoretical and simulated values, and explain what the standard deviation says about the risk of Game A. Turn in this worksheet with as much as you completed.}
 
-So far each play produced a number. Events are different: an event either happens or it does not. In R an event is a \textbf{TRUE/FALSE vector}, and this is the key move for the rest of the course:
+% \section*{Optional Challenge}
 
-\begin{center}
-\fbox{\begin{minipage}{0.9\linewidth}
-\textbf{\texttt{mean()} of a TRUE/FALSE vector is the proportion of TRUEs, which is an estimate of the probability of that event.} R treats \texttt{TRUE} as 1 and \texttt{FALSE} as 0, so the average is the fraction of the time the event happened. You will use this same trick to compute p-values later in the course.
-\end{minipage}}
-\end{center}
+% Design your own dice or coin game. Your game must have at least two possible outcomes and at least two different payoffs.
 
-Simulate 10000 rolls of two fair dice and define two events.
+% \begin{lstlisting}[language=R]
+% # 1. Define the game rules as a function.
+% my_game <- function() {
+%   # Your code here.
+% }
 
-\begin{lstlisting}[language=R]
-set.seed(99)
-n <- 10000
-rolls <- data.frame(
-  d1 = sample(1:6, size = n, replace = TRUE),
-  d2 = sample(1:6, size = n, replace = TRUE)
-)
+% # 2. Simulate 10000 games and record the mean and variance.
 
-A <- rolls$d1 == 1                 # event A: the first die is a 1
-B <- (rolls$d1 + rolls$d2) >= 7    # event B: the total is at least 7
+% # 3. Calculate theoretical E(X) and Var(X) from the outcomes and probabilities.
 
-head(A)     # look at what these objects actually are
+% # 4. Compare theoretical and simulated values in the table below.
+% \end{lstlisting}
 
-mean(A)         # estimate of P(A)
-mean(B)         # estimate of P(B)
-mean(A & B)     # estimate of P(A and B)
-mean(A | B)     # estimate of P(A or B)
-mean(B[A])      # estimate of P(B given A)
-\end{lstlisting}
+% \begin{center}
+% \begin{tabular}{|p{0.28\textwidth}|p{0.28\textwidth}|p{0.34\textwidth}|}
+% \hline
+% \textbf{Quantity} & \textbf{Theoretical value} & \textbf{Simulated value}\\
+% \hline
+% Expected value & & \\[18pt]
+% \hline
+% Variance & & \\[18pt]
+% \hline
+% \end{tabular}
+% \end{center}
 
-\vennbox{Sketch a Venn diagram for events A and B. Shade $A \cap B$, then write your simulated estimate of each of $P(A)$, $P(B)$, $P(A \cap B)$, and $P(A \cup B)$ in the right region.}
-
-\subsection*{5a. The addition rule}
-
-\begin{lstlisting}[language=R]
-mean(A | B)
-mean(A) + mean(B) - mean(A & B)
-\end{lstlisting}
-
-\shortwritebox{Do these two numbers agree? Why do we have to subtract $P(A \cap B)$?}
-
-\subsection*{5b. Does multiplying always work?}
-
-\predictbox{The multiplication rule for independent events says $P(A \cap B) = P(A)P(B)$. Do you expect it to hold for the A and B above? Commit to an answer before running the code.}
-
-\begin{lstlisting}[language=R]
-mean(A & B)             # what the simulation says
-mean(A) * mean(B)       # what the independence rule would predict
-
-# Now a different pair of events.
-C <- rolls$d1 == 1      # first die is a 1
-D <- rolls$d2 == 1      # second die is a 1
-
-mean(C & D)
-mean(C) * mean(D)
-\end{lstlisting}
-
-\writebox{For which pair did the multiplication rule work, and for which did it fail? Compare \texttt{mean(B)} with \texttt{mean(B[A])}. Explain in plain language why knowing that the first die was a 1 changes the chance that the total is at least 7, but does not change the chance that the \emph{second} die is a 1.}
-
-\subsection*{5c. Are all outcomes equally likely?}
-
-\begin{lstlisting}[language=R]
-total <- rolls$d1 + rolls$d2
-table(total) / n
-sum(table(total) / n)
-\end{lstlisting}
-
-\writebox{The two dice are each fair, so all 6 faces are equally likely. Are all 11 possible \emph{totals} equally likely? Which total shows up most often, and why? Verify that your estimated probabilities still sum to 1.}
-
-\section*{Question 6. What changes in a two-dice game?}
-
-\textbf{Game B rules:} Roll two independent dice.
-
-\begin{itemize}
-  \item First die: if it is 1, win \$6; otherwise lose \$1. Call this $X_1$.
-  \item Second die: if it is 1, win \$3; otherwise lose \$3. Call this $X_2$.
-  \item Total winnings are $Y = X_1 + 2X_2$.
-\end{itemize}
-
-\predictbox{Before calculating, do you think Game B has a higher or lower expected value than Game A? Do you think it has more or less variability?}
-
-Write \texttt{play\_game\_b()} yourself. You have already written \texttt{play\_game\_a()}, so this time there is no template: use the same ideas, but you decide the structure.
-
-\begin{lstlisting}[language=R]
-play_game_b <- function() {
-
-  # Your code here. Roll two dice, work out x1 and x2,
-  # and return the total winnings Y = x1 + 2 * x2.
-
-}
-
-# Test it a few times before trusting it.
-play_game_b()
-play_game_b()
-
-set.seed(456)
-n_games <- 10000
-results_b <- replicate(n_games, play_game_b())
-
-mean(results_b)
-var(results_b)
-sd(results_b)
-\end{lstlisting}
-
-\subsection*{6a. Settle the argument with data}
-
-Now the theory. For independent random variables, expected values combine the way you would hope:
-\[
-E(X_1 + 2X_2) = E(X_1) + 2E(X_2).
-\]
-Variance is where students disagree.
-
-\debatebox{\textbf{Group 1} claims $Var(X_1 + 2X_2) = Var(X_1) + 2Var(X_2)$, because the 2 just carries through. \textbf{Group 2} claims $Var(X_1 + 2X_2) = Var(X_1) + 4Var(X_2)$, because the 2 gets squared. Do \emph{not} look this up. Compute both candidates, then compare each one to \texttt{var(results\_b)} from your simulation and let the data decide.}
-
-\begin{lstlisting}[language=R]
-# First die.
-outcomes_x1 <- c(6, -1)
-probs_x1 <- c(1/6, 5/6)
-E_X1 <- sum(outcomes_x1 * probs_x1)
-Var_X1 <- sum((outcomes_x1 - E_X1)^2 * probs_x1)
-
-# Second die.
-outcomes_x2 <- c(____, ____)
-probs_x2 <- c(____, ____)
-E_X2 <- sum(outcomes_x2 * probs_x2)
-Var_X2 <- sum((outcomes_x2 - E_X2)^2 * probs_x2)
-
-E_Y <- E_X1 + 2 * E_X2
-
-# The two competing claims.
-Var_Y_group1 <- Var_X1 + 2 * Var_X2
-Var_Y_group2 <- Var_X1 + 4 * Var_X2
-
-Var_Y_group1
-Var_Y_group2
-var(results_b)      # the referee
-\end{lstlisting}
-
-\shortwritebox{Which group was right? What number decided it?}
-
-\subsection*{6b. Theory versus simulation for Game B}
-
-Fill in this table using the winning formula and your simulated \texttt{results\_b}.
-
-\begin{center}
-\begin{tabular}{|p{0.24\textwidth}|p{0.21\textwidth}|p{0.2\textwidth}|p{0.2\textwidth}|}
-\hline
-\textbf{Quantity} & \textbf{Theoretical} & \textbf{Simulated} & \textbf{Difference}\\
-\hline
-$E(Y)$ & & & \\[18pt]
-\hline
-$Var(Y)$ & & & \\[18pt]
-\hline
-$SD(Y)$ & & & \\[18pt]
-\hline
-\end{tabular}
-\end{center}
-
-\writebox{Based on expected value and standard deviation, would you rather play Game A or Game B? Explain.}
-
-\claimbox{Game \underline{\hspace{1cm}} is the better choice because \underline{\hspace{4cm}}. My evidence is \underline{\hspace{5cm}}.}
-
-\section*{Question 7. What does independence actually buy you?}
-
-Every formula in Question 6 assumed the two dice were \textbf{independent}. Conditions in a theorem are not decoration, so let's break this one and watch what happens. In the version below, a single die roll drives \emph{both} terms, so $X_1$ and $X_2$ are now completely dependent.
-
-\begin{lstlisting}[language=R]
-play_game_b_same_die <- function() {
-  die <- sample(1:6, size = 1)   # ONE roll used for both terms
-
-  if (die == 1) {
-    x1 <- 6
-    x2 <- 3
-  } else {
-    x1 <- -1
-    x2 <- -3
-  }
-
-  return(x1 + 2 * x2)
-}
-
-set.seed(789)
-results_same <- replicate(10000, play_game_b_same_die())
-
-mean(results_same)      # compare to mean(results_b)
-var(results_same)       # compare to var(results_b)
-\end{lstlisting}
-
-\begin{center}
-\begin{tabular}{|p{0.3\textwidth}|p{0.3\textwidth}|p{0.3\textwidth}|}
-\hline
-\textbf{Quantity} & \textbf{Two dice (independent)} & \textbf{One die (dependent)}\\
-\hline
-Mean of $Y$ & & \\[16pt]
-\hline
-Variance of $Y$ & & \\[16pt]
-\hline
-\end{tabular}
-\end{center}
-
-\writebox{One of the two rules survived losing independence and one did not. Which was which? Why does using a single die make the swings bigger, even though the average payout did not move?}
-
-\section*{Optional Challenge}
-
-Design your own dice or coin game. Your game must have at least two possible outcomes and at least two different payoffs.
-
-\begin{lstlisting}[language=R]
-# 1. Define the game rules as a function.
-my_game <- function() {
-  # Your code here.
-}
-
-# 2. Simulate 10000 games and record the mean and variance.
-
-# 3. Calculate theoretical E(X) and Var(X) from the outcomes and probabilities.
-
-# 4. Compare theoretical and simulated values in the table below.
-\end{lstlisting}
-
-\begin{center}
-\begin{tabular}{|p{0.28\textwidth}|p{0.28\textwidth}|p{0.34\textwidth}|}
-\hline
-\textbf{Quantity} & \textbf{Theoretical value} & \textbf{Simulated value}\\
-\hline
-Expected value & & \\[18pt]
-\hline
-Variance & & \\[18pt]
-\hline
-\end{tabular}
-\end{center}
-
-\writebox{Describe your game. What is the expected value? What is the variance? Would you play it?}
+% \writebox{Describe your game. What is the expected value? What is the variance? Would you play it?}
 
 \end{document}

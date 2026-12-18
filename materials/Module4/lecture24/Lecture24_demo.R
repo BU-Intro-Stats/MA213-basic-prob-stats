@@ -28,7 +28,11 @@ experiment <- function(n, mu, sigma) {
 
 # 1b. ---- Run the experiment 50000 times for n=100 ----
 
-data1 = as.data.frame(replicate(50000, experiment(100, 4.5, 0.17)))
+sims <- rep(0, 50000)
+for (i in 1:50000) {
+  sims[i] <- experiment(100, 4.5, 0.17)
+}
+data1 = as.data.frame(sims)
 colnames(data1) <- c("z_obs")
 
 # Does this histogram look familiar?
@@ -39,7 +43,11 @@ ggplot(data1, aes(x=z_obs)) +
 
 # 1c. ---- Now run the experiment 50000 times for n=8 ----
 
-data2 = as.data.frame(replicate(50000, experiment(8, 4.5, 0.17)))
+sims <- rep(0, 50000)
+for (i in 1:50000) {
+  sims[i] <- experiment(8, 4.5, 0.17)
+}
+data2 = as.data.frame(sims)
 colnames(data2) <- c("z_obs")
 
 # Now what's wrong with this histogram?
@@ -53,7 +61,11 @@ ggplot(data2, aes(x=z_obs)) +
 # -----------------------------------------------------------
 # ---- 2. Try graphing the results with the t distribution too
 
-data = as.data.frame(replicate(50000, experiment(8, 4.5, 0.17)))
+sims <- rep(0, 50000)
+for (i in 1:50000) {
+  sims[i] <- experiment(8, 4.5, 0.17)
+}
+data = as.data.frame(sims)
 colnames(data) <- c("t")
 
 ggplot(data, aes(x = t)) +

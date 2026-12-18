@@ -74,12 +74,6 @@ This month view is generated from course summaries, `materials/instructor_inputs
 </section>
 <section class="calendar-date">
 <div class="calendar-date__number">3</div>
-<article class="calendar-event calendar-event--lab-deliverable">
-<div class="calendar-event__kind">Lab Deliverable</div>
-<h3>Lab 1 Deliverables Due</h3>
-<p class="calendar-event__time">Due 9:00 AM</p>
-<p>Tutorial 1</p>
-</article>
 <article class="calendar-event calendar-event--office-hours">
 <div class="calendar-event__kind">Office Hours</div>
 <h3>Office Hour Emily</h3>
@@ -104,6 +98,12 @@ This month view is generated from course summaries, `materials/instructor_inputs
 <h3>Lab 1 Deliverables Due</h3>
 <p class="calendar-event__time">Due 9:00 AM</p>
 <p>Lab1 in-lab activity submission</p>
+</article>
+<article class="calendar-event calendar-event--lab-deliverable">
+<div class="calendar-event__kind">Lab Deliverable</div>
+<h3>Lab 1 Deliverables Due</h3>
+<p class="calendar-event__time">Due 9:00 AM</p>
+<p>Tutorial 1</p>
 </article>
 <article class="calendar-event calendar-event--office-hours">
 <div class="calendar-event__kind">Office Hours</div>
@@ -499,12 +499,6 @@ This month view is generated from course summaries, `materials/instructor_inputs
 <div class="calendar-event__kind">Lab</div>
 <h3>Project1-1</h3>
 <p class="calendar-event__meta">Anchor: Lecture 9</p>
-</article>
-<article class="calendar-event calendar-event--lab-deliverable">
-<div class="calendar-event__kind">Lab Deliverable</div>
-<h3>Project1-1 Deliverables Due</h3>
-<p class="calendar-event__time">Due 9:00 AM</p>
-<p>Project 1 plan</p>
 </article>
 <article class="calendar-event calendar-event--office-hours">
 <div class="calendar-event__kind">Office Hours</div>
@@ -1809,16 +1803,6 @@ This month view is generated from course summaries, `materials/instructor_inputs
 <p class="calendar-event__time">11:15 AM-12:05 PM</p>
 <p>Frequentist modeling using the likelihood function</p>
 <p class="calendar-event__meta">Near Thanksgiving Recess | Classes Resume</p>
-</article>
-<article class="calendar-event calendar-event--lab">
-<div class="calendar-event__kind">Lab</div>
-<h3>Lab 8</h3>
-</article>
-<article class="calendar-event calendar-event--lab-deliverable">
-<div class="calendar-event__kind">Lab Deliverable</div>
-<h3>Lab 8 Deliverables Due</h3>
-<p class="calendar-event__time">Due 9:00 AM</p>
-<p>Project2 Resubmission</p>
 </article>
 <article class="calendar-event calendar-event--discussion">
 <div class="calendar-event__kind">Discussion</div>

@@ -186,8 +186,14 @@ ggsave("figures/bias_variance_target.pdf", p_target, width = 10, height = 3)
 
 n <- 11
 K <- 10000
-sim_mean <- replicate(K, mean(runif(n)))
-sim_median <- replicate(K, median(runif(n)))
+sim_mean <- rep(0, K)
+for (i in 1:K) {
+  sim_mean[i] <- mean(runif(n))
+}
+sim_median <- rep(0, K)
+for (i in 1:K) {
+  sim_median[i] <- median(runif(n))
+}
 
 sim_data <- bind_rows(
   tibble(estimate = sim_mean, Statistic = "Sample mean"),

@@ -90,17 +90,18 @@ sum(table(rolls_big) / 10000)
 # NOTE: do NOT set a seed in this question. Your numbers should differ
 # from your partner's -- that difference is the point.
 
-# Now let replicate() do the repeating.
+# Now let a for loop do the repeating: play 10000 games, store each
+# game's winnings, then average the first 10, 100, 1000, and 10000.
 
-# results_10    <- replicate(10, play_game_a())
-# results_100   <- replicate(100, play_game_a())
-# results_1000  <- replicate(1000, play_game_a())
-# results_10000 <- replicate(10000, play_game_a())
+# results <- rep(0, 10000)
+# for (i in 1:10000) {
+#   results[i] <- play_game_a()
+# }
 #
-# mean(results_10)
-# mean(results_100)
-# mean(results_1000)
-# mean(results_10000)
+# mean(results[1:10])
+# mean(results[1:100])
+# mean(results[1:1000])
+# mean(results[1:10000])
 
 # Interpretation:
 # - Compare your table with your partner's. At which row do you agree?
@@ -114,6 +115,8 @@ sum(table(rolls_big) / 10000)
 # The number you found has a name: the expected value, E(X).
 # The formula is a shortcut for the long-run average:
 #   E(X) = sum of x_i * P(x_i)
+# Game A has two outcomes, so the sum has two terms:
+#   E(X) = x_1 * P(x_1) + x_2 * P(x_2) = 6 * P(X = 6) + (-1) * P(X = -1)
 
 # outcomes <- c(____, ____)
 # probs <- c(____, ____)
@@ -140,7 +143,10 @@ sum(table(rolls_big) / 10000)
 
 # set.seed(213)
 # n_games <- 10000
-# results_a <- replicate(n_games, play_game_a())
+# results_a <- rep(0, n_games)
+# for (i in 1:n_games) {
+#   results_a[i] <- play_game_a()
+# }
 #
 # cumulative_data_a <- data.frame(
 #   game = 1:n_games,
@@ -168,7 +174,14 @@ sum(table(rolls_big) / 10000)
 # by running the whole 100-game experiment 500 separate times.
 
 # set.seed(2024)
-# means_100 <- replicate(500, mean(replicate(100, play_game_a())))
+# means_100 <- rep(0, 500)
+# for (k in 1:500) {
+#   games <- rep(0, 100)
+#   for (i in 1:100) {
+#     games[i] <- play_game_a()
+#   }
+#   means_100[k] <- mean(games)
+# }
 #
 # mean(means_100)
 # sd(means_100)
@@ -185,7 +198,14 @@ sum(table(rolls_big) / 10000)
 # Now use 1000 games per repetition instead of 100.
 
 # set.seed(2025)
-# means_1000 <- replicate(500, mean(replicate(1000, play_game_a())))
+# means_1000 <- rep(0, 500)
+# for (k in 1:500) {
+#   games <- rep(0, 1000)
+#   for (i in 1:1000) {
+#     games[i] <- play_game_a()
+#   }
+#   means_1000[k] <- mean(games)
+# }
 #
 # mean(means_1000)
 # sd(means_1000)
@@ -224,199 +244,6 @@ sum(table(rolls_big) / 10000)
 # Interpretation:
 # - What does the standard deviation say about the size of the swings?
 # - Is the expected value alone enough to decide whether to play?
-
-
-############################################################
-# Question 5. Probability rules, discovered by simulation
-############################################################
-
-# KEY IDEA: mean() of a TRUE/FALSE vector is the proportion of TRUEs,
-# which estimates the probability of that event. R treats TRUE as 1
-# and FALSE as 0. You will use this same trick for p-values later.
-
-set.seed(99)
-n <- 10000
-rolls <- data.frame(
-  d1 = sample(1:6, size = n, replace = TRUE),
-  d2 = sample(1:6, size = n, replace = TRUE)
-)
-
-A <- rolls$d1 == 1                 # event A: the first die is a 1
-B <- (rolls$d1 + rolls$d2) >= 7    # event B: the total is at least 7
-
-head(A)         # look at what these objects actually are
-
-mean(A)         # estimate of P(A)
-mean(B)         # estimate of P(B)
-mean(A & B)     # estimate of P(A and B)
-mean(A | B)     # estimate of P(A or B)
-mean(B[A])      # estimate of P(B given A)
-
-# Sketch the Venn diagram on the worksheet before moving on.
-
-
-## ---- 5a. The addition rule -------------------------------
-
-mean(A | B)
-mean(A) + mean(B) - mean(A & B)
-
-# Interpretation:
-# - Do these agree? Why must we subtract P(A and B)?
-
-
-## ---- 5b. Does multiplying always work? -------------------
-
-# PREDICT FIRST: will P(A and B) = P(A) * P(B) hold for A and B above?
-
-mean(A & B)             # what the simulation says
-mean(A) * mean(B)       # what the independence rule would predict
-
-# Now a different pair of events.
-C <- rolls$d1 == 1      # first die is a 1
-D <- rolls$d2 == 1      # second die is a 1
-
-mean(C & D)
-mean(C) * mean(D)
-
-# Compare the unconditional and conditional chances of B.
-mean(B)
-mean(B[A])
-
-# Interpretation:
-# - Which pair obeyed the multiplication rule, and which did not?
-# - Why does knowing d1 == 1 change the chance the total is >= 7,
-#   but not the chance that d2 == 1?
-
-
-## ---- 5c. Are all outcomes equally likely? ----------------
-
-total <- rolls$d1 + rolls$d2
-table(total) / n
-sum(table(total) / n)
-
-# Interpretation:
-# - Each die is fair, but are all 11 totals equally likely?
-# - Which total appears most often, and why?
-
-
-############################################################
-# Question 6. What changes in a two-dice game?
-############################################################
-
-# Game B:
-# Roll two independent dice.
-# First die:  if it is 1, win $6; otherwise lose $1.   -> X1
-# Second die: if it is 1, win $3; otherwise lose $3.   -> X2
-# Total winnings are Y = X1 + 2 * X2.
-
-# PREDICT FIRST: higher or lower expected value than Game A?
-#                More or less variability?
-
-# No template this time. You have already written play_game_a(),
-# so use the same ideas and decide the structure yourself.
-
-# play_game_b <- function() {
-#
-#   # Your code here. Roll two dice, work out x1 and x2,
-#   # and return the total winnings Y = x1 + 2 * x2.
-#
-# }
-#
-# # Test it before trusting it.
-# play_game_b()
-# play_game_b()
-#
-# set.seed(456)
-# n_games <- 10000
-# results_b <- replicate(n_games, play_game_b())
-#
-# mean(results_b)
-# var(results_b)
-# sd(results_b)
-
-
-## ---- 6a. Settle the argument with data -------------------
-
-# For independent random variables:
-#   E(X1 + 2*X2) = E(X1) + 2*E(X2)
-#
-# DEBATE: what happens to the 2 in the variance?
-#   Group 1 says Var(X1 + 2*X2) = Var(X1) + 2*Var(X2)
-#   Group 2 says Var(X1 + 2*X2) = Var(X1) + 4*Var(X2)
-# Do not look it up. Compute both and let var(results_b) decide.
-
-# First die.
-# outcomes_x1 <- c(6, -1)
-# probs_x1 <- c(1/6, 5/6)
-# E_X1 <- sum(outcomes_x1 * probs_x1)
-# Var_X1 <- sum((outcomes_x1 - E_X1)^2 * probs_x1)
-
-# Second die.
-# outcomes_x2 <- c(____, ____)
-# probs_x2 <- c(____, ____)
-# E_X2 <- sum(outcomes_x2 * probs_x2)
-# Var_X2 <- sum((outcomes_x2 - E_X2)^2 * probs_x2)
-
-# E_Y <- E_X1 + 2 * E_X2
-
-# The two competing claims.
-# Var_Y_group1 <- Var_X1 + 2 * Var_X2
-# Var_Y_group2 <- Var_X1 + 4 * Var_X2
-#
-# Var_Y_group1
-# Var_Y_group2
-# var(results_b)      # the referee
-
-# Interpretation:
-# - Which group was right? What number decided it?
-
-
-## ---- 6b. Theory versus simulation for Game B -------------
-
-# Use the winning formula to fill in the worksheet table:
-#   E(Y), Var(Y), SD(Y) -- theoretical vs simulated vs difference.
-
-# SD_Y <- sqrt(____)
-# E_Y
-# SD_Y
-
-# Final claim:
-# - Which game is the better choice?
-# - What theoretical and simulated evidence supports your answer?
-
-
-############################################################
-# Question 7. What does independence actually buy you?
-############################################################
-
-# Everything in Question 6 assumed the dice were independent.
-# Break that condition and watch what happens: here ONE roll drives
-# both terms, so X1 and X2 are completely dependent.
-
-play_game_b_same_die <- function() {
-  die <- sample(1:6, size = 1)   # ONE roll used for both terms
-
-  if (die == 1) {
-    x1 <- 6
-    x2 <- 3
-  } else {
-    x1 <- -1
-    x2 <- -3
-  }
-
-  return(x1 + 2 * x2)
-}
-
-set.seed(789)
-results_same <- replicate(10000, play_game_b_same_die())
-
-mean(results_same)      # compare to mean(results_b)
-var(results_same)       # compare to var(results_b)
-
-# Interpretation:
-# - One rule survived losing independence and one did not. Which?
-# - Why does a single shared die make the swings bigger even though
-#   the average payout did not move?
 
 
 ############################################################

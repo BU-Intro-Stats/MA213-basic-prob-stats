@@ -27,11 +27,14 @@
 \definecolor{discusscolor}{RGB}{214,234,255}
 \definecolor{funfactcolor}{RGB}{222,247,222}
 \definecolor{debatecolor}{RGB}{255,221,221}
+\definecolor{checkincolor}{RGB}{232,222,250}
 
 \newcommand{\calloutbox}[3]{%
   \vspace{4pt}\noindent
+  \begin{minipage}{\linewidth}
   \colorbox{#1}{\parbox{0.96\linewidth}{\textbf{#2}}}\\[2pt]
   \noindent\fbox{\begin{minipage}{0.94\linewidth}\vspace{2pt}#3\vspace{2pt}\end{minipage}}
+  \end{minipage}
   \vspace{6pt}
 }
 \newcommand{\predictbox}[1]{\calloutbox{predictcolor}{PREDICTION TIME}{#1}}
@@ -39,6 +42,13 @@
 \newcommand{\funfact}[1]{\calloutbox{funfactcolor}{FUN FACT}{#1}}
 \newcommand{\debatebox}[1]{\calloutbox{debatecolor}{DEBATE CORNER}{#1}}
 \newcommand{\claimbox}[1]{\calloutbox{funfactcolor}{CLAIM, EVIDENCE, CONTEXT}{#1}}
+\newcommand{\checkinbox}[1]{%
+  \calloutbox{checkincolor}{CHECK IN: Call over an instructor}{%
+    \begin{minipage}[c]{0.72\linewidth}#1\end{minipage}\hfill
+    \begin{minipage}[c]{0.2\linewidth}\centering
+      \fbox{\rule{0pt}{0.45in}\hspace{0.9in}}\\[2pt]
+      {\small Instructor initials}
+    \end{minipage}}}
 
 \newcommand{\writebox}[1]{
   \vspace{3pt}
@@ -63,6 +73,8 @@
   }
   \vspace{6pt}
 }
+
+\newcommand{\blank}[1][2.6cm]{\underline{\hspace{#1}}}
 
 \begin{document}
 
@@ -109,8 +121,6 @@ In words:
 \frac{\text{likelihood} \times \text{prior}}{\text{total probability of the evidence}}.
 \]
 
-\discussbox{In ordinary language, what is the difference between a prior belief and evidence from data?}
-
 \section*{Question 1. A diagnostic test}
 
 Suppose a condition affects 2\% of a population. A screening test has:
@@ -124,9 +134,10 @@ A randomly selected person tests positive.
 \predictbox{Before calculating, estimate the probability that this person actually has the condition. Is it close to 95\%, close to 50\%, or much lower?}
 
 \begin{lstlisting}[language=R]
-prior_condition <- 0.02
-sensitivity <- 0.95
-specificity <- 0.90
+# Fill in the blanks using the numbers above (as decimals).
+prior_condition <- ____
+sensitivity <- ____
+specificity <- ____
 
 p_positive_given_condition <- sensitivity
 p_positive_given_no_condition <- 1 - specificity
@@ -142,6 +153,7 @@ posterior_condition
 
 \writebox{Interpret the posterior probability in context. Why is it not simply 95\%?}
 
+\newpage
 \section*{Question 2. Build the same result with counts}
 
 Imagine 10,000 people from this population. Complete the expected-count table.
@@ -164,12 +176,15 @@ Total & & & 10,000\\[22pt]
 N <- 10000
 
 has_condition <- N * prior_condition
-no_condition <- N * (1 - prior_condition)
+# Fill in the blank: how many people do not have the condition?
+no_condition <- __________
 
 true_positive <- has_condition * sensitivity
-false_positive <- no_condition * (1 - specificity)
+# Fill in the blank: how many people without the condition test positive?
+false_positive <- __________
 
-positive_total <- true_positive + false_positive
+# Fill in the blank: how many people test positive in total?
+positive_total <- __________
 true_positive / positive_total
 \end{lstlisting}
 
@@ -177,11 +192,11 @@ true_positive / positive_total
 
 \writebox{Use the count table to explain the posterior probability from Question 1.}
 
+\checkinbox{\textbf{Check-in 1.} Show your posterior probability and your count table, and explain why the answer is not 95\%.}
+
 \section*{Question 3. Update a prior about a coin}
 
-Now suppose we have a coin, but we are not sure whether it is fair. Let $p$ be the probability of heads.
-
-We will use a grid of possible values for $p$ and assign prior weights to them.
+Now suppose we have a coin, but we are not sure whether it is fair. Let $p$ be the probability of heads. We will use a grid of possible values for $p$ and assign prior weights to them.
 
 \begin{lstlisting}[language=R]
 p_grid <- seq(0, 1, by = 0.01)
@@ -208,9 +223,28 @@ head(bayes_table)
 bayes_table$p[which.max(bayes_table$posterior)]
 \end{lstlisting}
 
-\claimbox{The most plausible value of $p$ after seeing 8 heads in 10 flips is approximately \underline{\hspace{3cm}}.}
+This code uses the same Bayes' rule as Question 1. In Question 1, there were only two possibilities (has the condition or not). Here, every value in \texttt{p\_grid} is a possibility. Fill in the R code from each question that plays each role. The first row is done for you.
 
-\writebox{What did the prior say before the data? What does the posterior say after the data?}
+\begin{center}
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{|>{\raggedright\arraybackslash}p{0.24\textwidth}|>{\raggedright\arraybackslash}p{0.32\textwidth}|>{\raggedright\arraybackslash}p{0.32\textwidth}|}
+\hline
+\textbf{Bayes' rule term} & \textbf{Question 1 (test)} & \textbf{Question 3 (coin)}\\
+\hline
+Possible values of the unknown & condition or no condition (2 values) & \texttt{p\_grid} (101 values of $p$)\\
+\hline
+Prior & & \\[10pt]
+\hline
+Likelihood & & \\[10pt]
+\hline
+Total probability of the evidence & & \\[10pt]
+\hline
+Posterior & & \\[10pt]
+\hline
+\end{tabular}
+\end{center}
+
+\claimbox{The most plausible value of $p$ after seeing 8 heads in 10 flips is approximately \underline{\hspace{3cm}}.}
 
 \section*{Question 4. Summarize posterior belief}
 
@@ -241,8 +275,6 @@ Most plausible value on the grid & \\[22pt]
 \hline
 \end{tabular}
 \end{center}
-
-\funfact{A Bayesian credible interval can be interpreted as a probability statement about the parameter after seeing the data. This differs from the frequentist interpretation of a confidence interval.}
 
 \section*{Question 5. Change the prior}
 
@@ -281,6 +313,8 @@ Prior centered near 0.5 & & \\[24pt]
 
 \debatebox{Is it unfair that the prior can affect the posterior? When is using prior information helpful, and when could it be misleading?}
 
+\checkinbox{\textbf{Check-in 2.} Show your Bayes' rule table from Question 3. Show your posterior mean and 90\% credible interval from Question 4, and interpret the interval in a sentence. Then compare the posterior means for the two priors in Question 5.}
+
 \section*{Question 6. More data, less prior influence}
 
 Repeat the update with 80 heads in 100 flips.
@@ -305,42 +339,60 @@ c(flat_prior = mean_flat_big, skeptical_prior = mean_skeptical_big)
 
 \writebox{Compare the two posterior means after 8 heads in 10 flips and after 80 heads in 100 flips. What happens to the influence of the prior as the amount of data increases?}
 
-\section*{Question 7. Bayesian vs. frequentist language}
+\section*{Question 7. Same data, two approaches}
 
-Use the table below to compare the two perspectives.
-
-\begin{center}
-\begin{tabular}{|p{0.3\textwidth}|p{0.28\textwidth}|p{0.32\textwidth}|}
-\hline
-\textbf{Question} & \textbf{Frequentist wording} & \textbf{Bayesian wording}\\
-\hline
-What is unknown? & & \\[22pt]
-\hline
-How is evidence measured? & & \\[22pt]
-\hline
-What does the interval mean? & & \\[28pt]
-\hline
-How can prior information enter? & & \\[28pt]
-\hline
-\end{tabular}
-\end{center}
-
-\writebox{Final response: In your own words, explain what a posterior probability means and how it differs from a p-value.}
-
-\section*{Optional Challenge}
-
-Create your own prior over \texttt{p\_grid}. Then update it using 14 heads in 20 flips. Explain why your prior is reasonable and how the posterior changes.
+Frequentist and Bayesian reasoning can start from the same data and ask different questions. Return to the 80 heads in 100 flips from Question 6 and analyze it both ways.
 
 \begin{lstlisting}[language=R]
-# Example: create your own prior weights.
-my_prior <- rep(1, length(p_grid))
-my_prior <- my_prior / sum(my_prior)
+# Frequentist: p_hat and 90% confidence interval
+p_hat <- heads_big / flips_big
+se <- sqrt(p_hat * (1 - p_hat) / flips_big)
+conf_90 <- p_hat + c(-1, 1) * qnorm(0.95) * se
 
-my_likelihood <- dbinom(14, size = 20, prob = p_grid)
-my_posterior <- my_likelihood * my_prior
-my_posterior <- my_posterior / sum(my_posterior)
+# Bayesian: 90% credible intervals for both priors
+cdf_flat <- cumsum(posterior_flat_big)
+cred_flat_90 <- c(p_grid[min(which(cdf_flat >= 0.05))],
+                  p_grid[min(which(cdf_flat >= 0.95))])
 
-sum(p_grid * my_posterior)
+cdf_skeptical <- cumsum(posterior_skeptical_big)
+cred_skeptical_90 <- c(p_grid[min(which(cdf_skeptical >= 0.05))],
+                       p_grid[min(which(cdf_skeptical >= 0.95))])
+
+p_hat; conf_90
+mean_flat_big; cred_flat_90
+mean_skeptical_big; cred_skeptical_90
 \end{lstlisting}
+
+
+Complete the sentences below to interpret the confidence interval and the credible intervals. Fill in numbers from your R output, and use the word bank for the other blanks. Words can be used more than once, and not every word is needed.
+
+\newpage
+\begin{center}
+\fbox{\parbox{0.9\linewidth}{\centering\textbf{Word bank:}\quad $p$ \quad$\cdot$\quad the data \quad$\cdot$\quad the interval \quad$\cdot$\quad the prior \quad$\cdot$\quad 90 \quad$\cdot$\quad 10}}
+\end{center}
+
+\textbf{Frequentist: 90\% confidence interval}
+\begin{enumerate}[label=(\alph*)]
+  \setlength{\itemsep}{4pt}
+  \item Our 90\% confidence interval for $p$ is (\blank[1.6cm], \blank[1.6cm]).
+  \item If we flipped the coin 100 times over and over, and built an interval from each set of flips, about \blank[1.6cm]\% of those intervals would contain \blank.
+  \item In the frequentist approach, \blank\ is fixed and \blank\ is random.
+\end{enumerate}
+
+\textbf{Bayesian: 90\% credible intervals}
+\begin{enumerate}[label=(\alph*),resume]
+  \setlength{\itemsep}{4pt}
+  \item With a flat prior, our 90\% credible interval for $p$ is (\blank[1.6cm], \blank[1.6cm]).
+  \item With the prior centered near 0.5, the 90\% credible interval for $p$ is (\blank[1.6cm], \blank[1.6cm]).
+  \item Given \blank\ and \blank, there is a \blank[1.6cm]\% probability that \blank\ is inside the credible interval.
+  \item In the Bayesian approach, \blank\ is treated as random, and \blank\ is fixed because we condition on it.
+\end{enumerate}
+
+\shortwritebox{The confidence interval in (a) and the flat-prior credible interval in (d) contain nearly the same numbers. Are they saying the same thing? Why or why not?}
+
+
+\writebox{Final response: Changing the prior changed the Bayesian interval, but nothing in the frequentist calculation depends on a prior. When is that a strength of each approach, and when is it a weakness?}
+
+\checkinbox{\textbf{Check-in 3.} Go over your sentences (a)--(g) and your final response with an instructor. Turn in this worksheet with as much as you completed.}
 
 \end{document}
