@@ -231,7 +231,6 @@ This version preserves the original course sequence so that the lab flow stays f
   - Interpret posterior summaries and compare Bayesian and frequentist language
 - **Post-Lab Activity:**
   - Submit the completed Lab 7 worksheet and starter code
-  - Project2 Resubmission
 - **Deliverables:**
   - Project2 writeup
   - [Friday] Lab7 in-lab activity submission

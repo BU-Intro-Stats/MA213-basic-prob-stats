@@ -31,5 +31,5 @@ Instructor notes:
 | 11 | Power calculations, Issues with Hypothesis Testing, ANOVA |  |  |
 | 12 | Frequentist and Bayesian Approaches to Statistical Modeling |  |  |
 | 13 |  | (none) | (none) |
-| 14 | Bayesian modeling with discrete distributions |  | Project2 Resubmission |
+| 14 | Bayesian modeling with discrete distributions |  |  |
 | 15 | Special Topics |  |  |
