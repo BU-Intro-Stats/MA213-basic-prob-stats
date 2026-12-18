@@ -82,6 +82,9 @@ class CourseSiteConfig:
     learning_objectives_filename: str = "learningObjectives.md"
     important_dates_filename: str = "important_dates.md"
     module_glob: str = "Module*"
+    # Material folders (relative to root) kept in the repo but left off the site,
+    # e.g. an optional lab that was not run this term.
+    excluded_material_dirs: tuple[str | Path, ...] = ()
     mkdocs_filename: str = "mkdocs.yml"
     docs_materials_dirname: str = "materials"
     weekly_schedule_filename: str = "weekly_schedule.md"
@@ -114,6 +117,7 @@ class CourseSiteConfig:
         self.important_dates_file = self.instructor_inputs / self.important_dates_filename
         self.mkdocs_file = self.root / self.mkdocs_filename
         self.docs_materials = self.docs / self.docs_materials_dirname
+        self.excluded_material_paths = [resolve_child(self.root, d) for d in self.excluded_material_dirs]
         self.xlsx_file = self.generated_outputs / self.xlsx_filename
         self.output_md = self.generated_outputs / self.weekly_schedule_filename
         self.output_calendar_md = self.generated_outputs / self.calendar_schedule_filename
@@ -1634,6 +1638,8 @@ def discover_material_pages(config: CourseSiteConfig):
         if not module_dir.is_dir():
             continue
         for md_path in sorted(module_dir.rglob("*.md")):
+            if any(md_path.is_relative_to(excluded) for excluded in config.excluded_material_paths):
+                continue
             instructor = md_path.name.endswith(MATERIAL_INSTRUCTOR_SUFFIX)
             pages.append(
                 {

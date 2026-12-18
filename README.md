@@ -73,6 +73,11 @@ Both appear on the local website only. The public build drops them, like
 instructor flags in the weekly schedule. To add a lab, create the files; no code
 changes are needed.
 
+To keep a lab's files in the repository but leave them off the website (for
+example, an optional lab that was not run this term), add its folder to
+`excluded_material_dirs` in `materials/generate_schedule_table.py`. Also remove
+the lab from `lab_summary.md` so it drops out of the schedule.
+
 ## Handout preamble
 
 LaTeX handouts in `materials/Module*/<folder>/` (project prompts, rubrics,
