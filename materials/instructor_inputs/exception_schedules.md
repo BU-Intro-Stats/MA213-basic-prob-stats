@@ -13,4 +13,5 @@ Instructor notes:
 
 | Date | Event Type | Title | Start Time | End Time | Details | Include in Schedule | Schedule Note |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| October 7 | Review Session | Midterm Review | 5:00PM | 6:00PM | Optional review before Quiz 2. | Yes | Midterm Review, 5:00PM-6:00PM |
+| April 26 | Quiz | Quiz 5 (in discussion section) |  |  | Tentative: Quiz 5 in your Monday or Tuesday discussion section. | Yes | Quiz 5 in discussion section (Mon/Tue), tentative |
+| April 27 | Quiz | Quiz 5 (in discussion section) |  |  | Tentative: Quiz 5 in your Monday or Tuesday discussion section. | No |  |

@@ -269,14 +269,9 @@ Instructor notes:
   - M5.L05: Bayesian Modeling 2
 
 ### Lecture 35
-- **Topic:** Case study in modern statistical modeling
+- **Topic:** Case study in modern statistical modeling; wrap-up and evaluations
 - **Reading:** (none)
 - **Learning Objectives:**
   - M5.L01: The Frequentist Perspective
   - M5.L02: The Bayesian Perspective
   - M5.L03: Comparing Bayesian and Frequentist Approaches
-
-### Lecture 36
-- **Topic:** Wrap-up and evaluations
-- **Reading:** 
-- **Learning Objectives:**
