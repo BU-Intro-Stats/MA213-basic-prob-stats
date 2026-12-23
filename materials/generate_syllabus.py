@@ -12,6 +12,16 @@ import re
 from datetime import date, datetime, timedelta
 from pathlib import Path
 
+from course_site_builder.schedule import (
+    break_weeks,
+    class_suspended_dates,
+    course_week_for_date,
+    parse_important_dates,
+    substitute_meeting_dates,
+    teaching_week_to_course_week,
+    term_bounds,
+)
+
 
 ROOT = Path(__file__).resolve().parent
 INPUTS = ROOT / "instructor_inputs"
@@ -19,6 +29,8 @@ OUTPUT = ROOT / "generated_outputs" / "syllabus.tex"
 WEEKLY_SCHEDULE = ROOT / "generated_outputs" / "weekly_schedule.md"
 LECTURE_SUMMARY = INPUTS / "lecture_summary.md"
 HOMEWORK_SCHEDULE = INPUTS / "Homework_schedule.md"
+IMPORTANT_DATES = INPUTS / "important_dates.md"
+WEEKDAY_ABBREVIATIONS = ("Mon", "Tue", "Wed", "Thu", "Fri")
 WEEKLY_PLAN_OVERRIDES = INPUTS / "syllabus_weekly_plan.md"
 
 SYLLABUS_FILES = (
@@ -445,12 +457,46 @@ def lecture_metadata(path: Path) -> dict[int, dict[str, str]]:
     return metadata
 
 
-def homework_by_week(path: Path) -> dict[str, str]:
-    """Return homework numbers keyed by schedule week."""
+def homework_by_week(path: Path, breaks: set[int]) -> dict[str, str]:
+    """Return homework numbers keyed by schedule week.
+
+    Homework weeks count teaching weeks, so break weeks are skipped, matching
+    the course site builder.
+    """
     return {
-        row["Week"]: re.search(r"\d+", row["Homework"]).group(0)
+        str(teaching_week_to_course_week(int(row["Week"]), breaks)): re.search(r"\d+", row["Homework"]).group(0)
         for row in read_markdown_table(path, "Homework Schedule")
     }
+
+
+def weekday_span(weekdays: list[int]) -> str:
+    """Describe weekday indices compactly, e.g. [2, 3, 4] -> "Wed-Fri"."""
+    if weekdays == list(range(weekdays[0], weekdays[-1] + 1)) and len(weekdays) > 1:
+        return f"{WEEKDAY_ABBREVIATIONS[weekdays[0]]}-{WEEKDAY_ABBREVIATIONS[weekdays[-1]]}"
+    return ", ".join(WEEKDAY_ABBREVIATIONS[day] for day in weekdays)
+
+
+def week_notes(important_dates) -> dict[int, str]:
+    """Return per-week LaTeX notes about cancelled classes and substitute schedules."""
+    start, end = term_bounds(important_dates)
+    suspended = class_suspended_dates(important_dates)
+    substitutes = substitute_meeting_dates(important_dates)
+    first_monday = start - timedelta(days=start.weekday())
+    notes = {}
+    for week in range(1, course_week_for_date(start, end) + 1):
+        days = [first_monday + timedelta(weeks=week - 1, days=offset) for offset in range(5)]
+        week_lines = []
+        cancelled = [offset for offset, day in enumerate(days) if start <= day <= end and day in suspended]
+        if cancelled:
+            week_lines.append(rf"No classes\newline {weekday_span(cancelled)}")
+        week_lines.extend(
+            rf"{WEEKDAY_ABBREVIATIONS[offset]} is\newline Mon schedule"
+            for offset, day in enumerate(days)
+            if day in substitutes
+        )
+        if week_lines:
+            notes[week] = r"\newline ".join(week_lines)
+    return notes
 
 
 def weekly_plan_overrides(path: Path) -> dict[str, dict[str, str]]:
@@ -483,11 +529,20 @@ def apply_override(cells: dict[str, str], override: dict[str, str]) -> dict[str,
 
 
 def quizzes_by_week(rows: list[dict[str, str]]) -> dict[str, str]:
-    """Map weekly schedule rows to the quizzes listed in each week."""
-    return {
-        row["Week"]: ", ".join(re.findall(r"Quiz\s+\d+", row.get("Lecture #", "")))
-        for row in rows
-    }
+    """Map weekly schedule rows to the quizzes listed in each week.
+
+    Quizzes come from the "Lecture #" column, plus any "Additional Events"
+    item that starts with "Quiz N" (a quiz held outside lecture).
+    """
+    quizzes = {}
+    for row in rows:
+        found = re.findall(r"Quiz\s+\d+", row.get("Lecture #", ""))
+        for event in row.get("Additional Events", "").split("|"):
+            match = re.match(r"\s*(Quiz\s+\d+)", event)
+            if match:
+                found.append(match.group(1))
+        quizzes[row["Week"]] = ", ".join(found)
+    return quizzes
 
 
 def chapter_numbers(reading: str) -> list[str]:
@@ -504,7 +559,9 @@ def schedule_latex(path: Path, first_week_date: date) -> str:
     """Convert the generated weekly schedule into dated, multi-page tables."""
     rows = read_markdown_table(path, "Weekly Schedule")
     lectures = lecture_metadata(LECTURE_SUMMARY)
-    homework = homework_by_week(HOMEWORK_SCHEDULE)
+    important_dates = parse_important_dates(IMPORTANT_DATES)
+    homework = homework_by_week(HOMEWORK_SCHEDULE, break_weeks(important_dates))
+    notes = week_notes(important_dates)
     quizzes = quizzes_by_week(rows)
     overrides = weekly_plan_overrides(WEEKLY_PLAN_OVERRIDES)
     chunks = [rows[index : index + 8] for index in range(0, len(rows), 8)]
@@ -528,12 +585,12 @@ def schedule_latex(path: Path, first_week_date: date) -> str:
         )
         for row in chunk:
             week_number = int(row.get("Week", "0"))
-            # The semester begins on Wednesday, so keep Week 1 on that date.
-            # Every subsequent syllabus week is labeled by its Monday.
+            # Week 1 is labeled by the first day of classes; every later week
+            # is labeled by its Monday.
             week_date = (
                 first_week_date
                 if week_number == 1
-                else first_week_date + timedelta(days=5 + 7 * (week_number - 2))
+                else first_week_date + timedelta(days=7 * (week_number - 1) - first_week_date.weekday())
             )
             lecture_numbers = [
                 int(number) for number in re.findall(r"Lecture\s+(\d+)", row.get("Lecture #", ""))
@@ -561,10 +618,6 @@ def schedule_latex(path: Path, first_week_date: date) -> str:
                 if lectures.get(number, {}).get("topic")
             ))
             week_label = f"{week_number} ({week_date.month}/{week_date.day})"
-            schedule_notes = {
-                7: r"Tues is\newline Mon schedule",
-                13: r"No classes\newline Wed-Fri",
-            }
             cells = {
                 "Reading": "; ".join(reading_values),
                 "Module": "; ".join(module_values),
@@ -575,7 +628,7 @@ def schedule_latex(path: Path, first_week_date: date) -> str:
                 "Quiz": quizzes.get(row["Week"], ""),
             }
             apply_override(cells, overrides.get(str(week_number), {}))
-            note = schedule_notes.get(week_number)
+            note = notes.get(week_number)
             rendered = [inline_latex(week_label) + (rf"\newline {note}" if note else "")]
             rendered.extend(inline_latex(cell) for cell in cells.values())
             output.append(" & ".join(rendered) + r" \\")
