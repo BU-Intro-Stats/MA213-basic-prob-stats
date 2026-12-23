@@ -403,6 +403,17 @@ def parse_important_dates_table(lines, current_year: int):
     return rows
 
 
+def academic_year_start(term: str, year: str) -> int:
+    """Return the fall year of the academic year containing ``term year``.
+
+    Month/day dates are resolved against the academic year (August onward is
+    the fall year, January-July the following year), so "Spring 2027" maps
+    to 2026.
+    """
+    year = int(year)
+    return year - 1 if term.lower() in {"spring", "summer"} else year
+
+
 def parse_important_dates(path: Path, default_year: int = DEFAULT_TERM_YEAR):
     if not path.exists():
         return []
@@ -415,9 +426,9 @@ def parse_important_dates(path: Path, default_year: int = DEFAULT_TERM_YEAR):
         if not line:
             continue
 
-        term_match = re.match(r"^(?:Semester\s*:?\s*)?[A-Za-z]+\s+(\d{4})$", line, re.IGNORECASE)
+        term_match = re.match(r"^(?:Semester\s*:?\s*)?([A-Za-z]+)\s+(\d{4})$", line, re.IGNORECASE)
         if term_match:
-            current_year = int(term_match.group(1))
+            current_year = academic_year_start(*term_match.groups())
             break
 
     table_rows = parse_important_dates_table(lines, current_year)
@@ -429,9 +440,9 @@ def parse_important_dates(path: Path, default_year: int = DEFAULT_TERM_YEAR):
         if not line:
             continue
 
-        term_match = re.match(r"^(?:Semester\s*:?\s*)?[A-Za-z]+\s+(\d{4})$", line, re.IGNORECASE)
+        term_match = re.match(r"^(?:Semester\s*:?\s*)?([A-Za-z]+)\s+(\d{4})$", line, re.IGNORECASE)
         if term_match:
-            current_year = int(term_match.group(1))
+            current_year = academic_year_start(*term_match.groups())
             continue
 
         line = normalize_dash(line)
