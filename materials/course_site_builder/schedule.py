@@ -517,11 +517,7 @@ def build_class_meeting_dates(important_dates, lecture_weekdays, default_year: i
     meetings = []
     current = start
     while current <= end:
-        if (
-            current in substitutes
-            or current == end
-            or (current.weekday() in lecture_weekdays and current not in suspended)
-        ):
+        if current in substitutes or (current.weekday() in lecture_weekdays and current not in suspended):
             meetings.append(current)
         current += timedelta(days=1)
     return meetings
@@ -563,6 +559,43 @@ def scheduled_weekday_date(
 def course_week_for_date(term_start: date, event_date: date) -> int:
     first_monday = term_start - timedelta(days=term_start.weekday())
     return ((event_date - first_monday).days // 7) + 1
+
+
+def break_weeks(important_dates, default_year: int = DEFAULT_TERM_YEAR) -> set[int]:
+    """Return the course weeks in which classes are suspended every weekday, such as spring recess."""
+    start, end = term_bounds(important_dates, default_year)
+    suspended = class_suspended_dates(important_dates)
+    breaks = set()
+    for week in range(1, course_week_for_date(start, end) + 1):
+        week_start = week_start_for_week(start, week)
+        weekdays = [week_start + timedelta(days=offset) for offset in range(5)]
+        term_weekdays = [day for day in weekdays if start <= day <= end]
+        if term_weekdays and all(day in suspended for day in term_weekdays):
+            breaks.add(week)
+    return breaks
+
+
+def break_week_labels(important_dates, breaks: set[int], term_start: date) -> dict[int, str]:
+    """Label each break week with the important date that suspends its classes."""
+    suspended = class_suspended_dates(important_dates)
+    labels = {}
+    for week in breaks:
+        monday = week_start_for_week(term_start, week)
+        for row in important_dates:
+            if row["start"] <= monday <= row["end"] and monday in suspended:
+                labels[week] = row["description"]
+                break
+    return labels
+
+
+def teaching_week_to_course_week(teaching_week: int, breaks: set[int]) -> int:
+    """Map the nth teaching week to its course week, skipping break weeks."""
+    course_week = 0
+    for _ in range(teaching_week):
+        course_week += 1
+        while course_week in breaks:
+            course_week += 1
+    return course_week
 
 
 def nearby_important_dates(event_date: date, important_dates, window_days: int = 2):
@@ -1091,7 +1124,13 @@ def parse_lab_summary(path: Path):
     return lab_rows
 
 
-def build_week_table(lecture_rows, lab_rows, exception_rows=None, term_start: date | None = None):
+def build_week_table(
+    lecture_rows,
+    lab_rows,
+    exception_rows=None,
+    term_start: date | None = None,
+    break_labels: dict[int, str] | None = None,
+):
     exception_rows = exception_rows or []
     # group lectures by week
     week_to_lectures = defaultdict(list)
@@ -1116,6 +1155,10 @@ def build_week_table(lecture_rows, lab_rows, exception_rows=None, term_start: da
         if lab["week"] is not None:
             all_weeks.add(lab["week"])
     all_weeks.update(week_to_exceptions.keys())
+    # Break weeks have no lectures or labs, so add their rows explicitly.
+    for week, label in (break_labels or {}).items():
+        all_weeks.add(week)
+        week_to_exceptions[week].insert(0, label)
 
     rows = []
     for week in sorted(all_weeks):
@@ -1771,6 +1814,11 @@ def main(config: CourseSiteConfig | None = None):
     lecture_rows = parse_lecture_summary(config.lecture_file, quiz_rows)
     lecture_rows = assign_course_dates(lecture_rows, important_dates, meeting_patterns, config.term_year)
     lab_rows = parse_lab_summary(config.lab_file)
+    # Lab and homework week numbers count teaching weeks, so they skip break weeks.
+    breaks = break_weeks(important_dates, config.term_year)
+    for row in [*lab_rows, *homework_rows]:
+        if row["week"] is not None:
+            row["week"] = teaching_week_to_course_week(row["week"], breaks)
     annotate_prerequisite_flags(
         lecture_rows,
         lab_rows,
@@ -1782,7 +1830,13 @@ def main(config: CourseSiteConfig | None = None):
     )
 
     term_start, _ = term_bounds(important_dates, config.term_year)
-    df = build_week_table(lecture_rows, lab_rows, exception_rows, term_start)
+    df = build_week_table(
+        lecture_rows,
+        lab_rows,
+        exception_rows,
+        term_start,
+        break_week_labels(important_dates, breaks, term_start),
+    )
     write_schedule_table(df, config.xlsx_file, config.output_sheet)
     write_markdown_table(df, config.output_md, include_instructor_flags)
     write_calendar_markdown(

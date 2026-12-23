@@ -5,6 +5,7 @@ Instructor notes:
 - Calendar: each Lab/Project heading becomes a compact calendar event. Lecture Anchor appears as metadata; Purpose, Primary Objectives, activities, Deliverables, and prerequisite flags are not shown on the lab meeting event.
 - Calendar due events: Deliverables create separate "Deliverables Due" calendar events on the tagged weekday, such as `[Thursday] Tutorial 2`. Untagged deliverables use the day set in Lab_schedules.md.
 - Weekly schedule: Lab/Project headings fill the "Labs" column. Deliverables fill the "Lab Deliverables" column.
+- Lab/Project headings are placed one per teaching week, in order; weeks with no classes (such as spring recess) are skipped.
 - Primary Objectives: used for fallback prerequisite matching when learningObjectives.md tags are missing; they are not displayed directly in the weekly schedule or calendar.
 -->
 

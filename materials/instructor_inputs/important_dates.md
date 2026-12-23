@@ -1,20 +1,20 @@
 # Important Dates
-
-Semester: Fall 2026
+Semester: Spring 2027
 
 | Start Date | End Date | Event |
 | --- | --- | --- |
-| September 2 |  | Classes Begin; First Seven-Week Session Begins |
-| September 7 |  | Labor Day Holiday, Classes Suspended |
-| October 12 |  | Indigenous People's Day Holiday, Classes Suspended |
-| October 13 |  | Substitute a Monday schedule of classes |
-| October 16 |  | First Seven-Week Session Ends |
-| October 19 |  | Second Seven-Week Session Begins |
-| November 25 | November 29 | Thanksgiving Recess |
-| November 30 |  | Classes Resume |
-| December 10 |  | Last Day of Classes; Second Seven-Week Session Ends |
-| December 11 | December 13 | Study Period |
-| December 14 |  | Final Exams Begin |
-| December 18 |  | Final Exams End |
-| December 21 |  | Grades Finalization Date |
+| January 19 |  | Classes Begin |
+| February 1 |  | Last Day to Add Standard Courses; Last Day for Undergraduate Students to Change Standard Courses from Credit to Audit Status |
+| February 15 |  | Presidents' Day Holiday, Classes Suspended |
+| February 16 |  | Substitute a Monday schedule of classes |
+| February 23 |  | Last Day to Drop Standard Courses (without a "W" grade) |
+| March 6 | March 14 | Spring Recess, Classes Suspended |
+| March 15 |  | Classes Resume |
+| April 2 |  | Last Day to Drop Standard Courses (with a "W" grade); Last Day for Undergraduate Students to Designate a Course as Pass/Fail |
+| April 19 |  | Patriots' Day Holiday, Classes Suspended |
+| April 21 |  | Substitute a Monday schedule of classes |
+| April 29 |  | Last Day of Classes |
+| April 30 | May 2 | Study Period |
+| May 3 |  | Final Exams Begin |
+| May 7 |  | Final Exams End |
 

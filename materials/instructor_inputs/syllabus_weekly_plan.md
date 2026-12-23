@@ -21,15 +21,15 @@ Instructor notes:
 | 1 | (none) |  |  |
 | 2 | Summarizing data |  |  |
 | 3 | Probability and RVs |  |  |
-| 4 | Continuous distributions |  |  |
-| 5 | Normal distribution; Geometric distribution |  |  |
-| 6 | Binomial, Poisson distribution; Point estimates and sampling variability |  |  |
-| 7 | Point estimates and sampling variability; Confidence intervals |  |  |
-| 8 | HTs; Inference for a single proportion |  |  |
-| 9 | Difference of two proportions, Chi-square GoF, two-way tables |  |  |
-| 10 | Inference for one sample means, paired data, difference of two means |  |  |
-| 11 | Power calculations, Issues with Hypothesis Testing, ANOVA |  |  |
-| 12 | Frequentist and Bayesian Approaches to Statistical Modeling |  |  |
-| 13 |  | (none) | (none) |
-| 14 | Bayesian modeling with discrete distributions |  |  |
-| 15 | Special Topics |  |  |
+| 4 | Continuous distributions; Normal distribution |  |  |
+| 5 | Normal, Geometric, and Binomial distributions |  |  |
+| 6 | Poisson distribution; Point estimates and sampling variability |  |  |
+| 7 | Confidence intervals; HTs |  |  |
+| 8 | Spring Recess |  |  |
+| 9 | HTs; Inference for one and two proportions |  |  |
+| 10 | Chi-square GoF, two-way tables; One-sample means |  |  |
+| 11 | Paired data, difference of two means |  |  |
+| 12 | Power calculations, Issues with Hypothesis Testing, ANOVA |  |  |
+| 13 | Multiple comparisons; Frequentist and Bayesian Approaches to Statistical Modeling |  |  |
+| 14 | Likelihood; Bayesian modeling with discrete distributions |  |  |
+| 15 | Beta-binomial model; Special Topics; Wrap-up |  |  |

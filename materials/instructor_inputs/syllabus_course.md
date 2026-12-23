@@ -15,7 +15,7 @@ Instructor notes:
 | Course Name | Basic Statistics and Probability |
 | Institution | Boston University |
 | Learning Management System | Blackboard |
-| Lecture Location | PHO 206 |
+| Lecture Location | CAS B12 |
 | Discussion and Lab Locations | Check your schedule. |
 
 ## Course Description

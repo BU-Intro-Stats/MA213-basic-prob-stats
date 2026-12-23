@@ -9,6 +9,6 @@ if __name__ == "__main__":
             Path(__file__).resolve().parent,
             "MA213",
             course_title="MA 213",
-            excluded_material_dirs=("Module5/lab8",),
+            excluded_material_dirs=("Module5/lab8", "Module5/lecture36"),
         )
     )

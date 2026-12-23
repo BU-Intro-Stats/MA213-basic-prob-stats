@@ -5,13 +5,14 @@ Instructor notes:
 - Calendar: each row creates one homework due event. Homework uses only End Time, displayed as "Due ...".
 - Weekly schedule: homework is not shown in the weekly schedule table.
 - To skip a week, delete or omit that homework row.
+- Week counts teaching weeks: weeks with no classes (such as spring recess) are skipped, so week 8 is the eighth week with classes. A due date on a holiday moves to the next class day.
 -->
 
 Each row creates one homework due event. Delete rows for weeks with no homework.
 
 | Homework | Week | Weekday | End Time | Details |
 | --- | --- | --- | --- | --- |
-| Homework 1 | 2 | Tuesday | 3:00PM | Weekly homework component. |
+| Homework 1 | 2 | Monday | 3:00PM | Weekly homework component. |
 | Homework 2 | 3 | Monday | 3:00PM | Weekly homework component. |
 | Homework 3 | 4 | Monday | 3:00PM | Weekly homework component. |
 | Homework 4 | 5 | Monday | 3:00PM | Weekly homework component. |
